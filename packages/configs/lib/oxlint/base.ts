@@ -63,7 +63,16 @@ const config = defineConfig({
 		"no-unused-expressions": "error",
 		"no-unused-labels": "error",
 		"no-unused-private-class-members": "error",
-		"no-unused-vars": "error",
+		"no-unused-vars": [
+			"error",
+			{
+				argsIgnorePattern: "^_",
+				caughtErrorsIgnorePattern: "^_",
+				destructuredArrayIgnorePattern: "^_",
+				ignoreRestSiblings: true,
+				varsIgnorePattern: "^_",
+			},
+		],
 		"no-useless-backreference": "error",
 		"no-useless-catch": "error",
 		"no-useless-escape": "error",
@@ -246,7 +255,11 @@ const config = defineConfig({
 		"no-object-constructor": "off",
 		"no-promise-executor-return": "off",
 		"no-prototype-builtins": "error",
-		"no-redeclare": "error",
+		/**
+		 * Flags a type and a value sharing a name (e.g. `const Schema` and `type Schema`).
+		 * Redeclarations are already reported by the typescript compiler.
+		 */
+		"no-redeclare": "off",
 		"no-self-compare": "off",
 		"no-throw-literal": "off",
 		"no-useless-return": "off",
