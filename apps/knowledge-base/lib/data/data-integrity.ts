@@ -7,6 +7,9 @@ import {
 	type HeadingHierarchyFindingKind,
 	type InactiveUnitRelationCheckResult,
 	type InactiveUnitRelationFinding,
+	type InstitutionalRepresentativeCheckResult,
+	type InstitutionalRepresentativeFinding,
+	type InstitutionalRepresentativeFindingKind,
 	type MutuallyExclusiveFindingKind,
 	type MutuallyExclusiveUnitRelationCheckResult,
 	type MutuallyExclusiveUnitRelationFinding,
@@ -24,6 +27,7 @@ import {
 	checkCountryMembership,
 	checkHeadingHierarchy,
 	checkInactiveUnitRelations,
+	checkInstitutionalRepresentatives,
 	checkMutuallyExclusiveUnitRelations,
 	checkPairedRelations,
 	checkUnitRelationRequirements,
@@ -41,6 +45,9 @@ export type {
 	HeadingHierarchyFindingKind,
 	InactiveUnitRelationCheckResult,
 	InactiveUnitRelationFinding,
+	InstitutionalRepresentativeCheckResult,
+	InstitutionalRepresentativeFinding,
+	InstitutionalRepresentativeFindingKind,
 	MutuallyExclusiveFindingKind,
 	MutuallyExclusiveUnitRelationCheckResult,
 	MutuallyExclusiveUnitRelationFinding,
@@ -119,4 +126,13 @@ export async function getHeadingHierarchyFindings(): Promise<HeadingHierarchyChe
  */
 export async function getWebAddressFindings(): Promise<WebAddressCheckResult> {
 	return checkWebAddresses(db);
+}
+
+/**
+ * Current institutional representatives of a national consortium whose institution cannot be
+ * derived from their affiliation: no affiliation with a member, or several. Reporting only — the
+ * curators fix the affiliation.
+ */
+export async function getInstitutionalRepresentativeFindings(): Promise<InstitutionalRepresentativeCheckResult> {
+	return checkInstitutionalRepresentatives(db);
 }
