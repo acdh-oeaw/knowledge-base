@@ -1,25 +1,24 @@
 {
 	"$schema": "./node_modules/lefthook/schema.json",
 	"pre-commit": {
-		"piped": true,
-		"commands": {
-			"oxlint": {
+		"jobs": [
+			{
+				"name": "oxlint",
 				"glob": "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
 				"run": "pnpm exec oxlint --fix --report-unused-disable-directives --type-aware --type-check {staged_files}",
-				"stage_fixed": true,
-				"priority": 1
+				"stage_fixed": true
 			},
-			"stylelint": {
+			{
+				"name": "stylelint",
 				"glob": "*.css",
 				"run": "pnpm exec stylelint --fix {staged_files}",
-				"stage_fixed": true,
-				"priority": 2
+				"stage_fixed": true
 			},
-			"oxfmt": {
+			{
+				"name": "oxfmt",
 				"run": "pnpm exec oxfmt --no-error-on-unmatched-pattern --write {staged_files}",
-				"stage_fixed": true,
-				"priority": 3
+				"stage_fixed": true
 			}
-		}
+		]
 	}
 }
