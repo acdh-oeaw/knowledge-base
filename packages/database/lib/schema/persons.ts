@@ -22,6 +22,8 @@ export const personRoleTypesEnum = [
 	"national_coordination_staff",
 	"national_representative",
 	"national_representative_deputy",
+	"institutional_representative",
+	"institutional_representative_deputy",
 ] as const;
 
 export const persons = p.snakeCase.table(

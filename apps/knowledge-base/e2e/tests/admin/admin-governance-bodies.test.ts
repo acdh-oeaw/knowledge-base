@@ -190,7 +190,9 @@ test.describe("governance bodies admin", () => {
 			governanceBodiesPage.page.getByRole("menuitem", { name: "End person relation" }),
 		).toBeHidden();
 		await governanceBodiesPage.page.keyboard.press("Escape");
-		await expect(governanceBodiesPage.peopleTable().getByText("present")).toBeHidden();
+		await expect(
+			governanceBodiesPage.peopleTable().getByText("present", { exact: true }),
+		).toBeHidden();
 
 		// Verify end date persisted.
 		const updatedRelations = await db.getPersonRelationsByUnitVersionId(governanceBody!.id);

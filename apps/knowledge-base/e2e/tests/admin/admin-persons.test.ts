@@ -291,7 +291,9 @@ test.describe("persons admin", () => {
 		await openActionsMenu(personsPage.contributionsTable());
 		await expect(personsPage.page.getByRole("menuitem", { name: "End contribution" })).toBeHidden();
 		await personsPage.page.keyboard.press("Escape");
-		await expect(personsPage.contributionsTable().getByText("present")).toBeHidden();
+		await expect(
+			personsPage.contributionsTable().getByText("present", { exact: true }),
+		).toBeHidden();
 
 		// Verify end date persisted.
 		const updatedContributions = await db.getContributionsByPersonVersionId(person!.id);
