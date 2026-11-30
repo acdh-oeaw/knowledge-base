@@ -284,6 +284,11 @@ msgstr "Callout"
 
 #: ../../packages/ui/lib/rich-text-actions.tsx
 msgctxt "ui"
+msgid "eJXiLH"
+msgstr "Quote with attribution"
+
+#: ../../packages/ui/lib/rich-text-actions.tsx
+msgctxt "ui"
 msgid "ryK3qR"
 msgstr "Accordion"
 
@@ -1222,6 +1227,7 @@ msgstr "Are you sure you want to remove this content block? This action cannot b
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/entity-lifecycle-bar.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/entity-link-dialog.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/media-library-dialog.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-picker-dialog.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/person-relations-section.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/reverse-unit-relations-section.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/social-media-relations-fields.tsx
@@ -2245,6 +2251,38 @@ msgstr "Used to build this entity's public web address once it is published — 
 msgid "Mm9SyV"
 msgstr "Used to build this entity's public web address once it is published — a short name like history-of-dariah. It isn't public yet, so you can still change it freely."
 
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "UazSOn"
+msgstr "{x}% from the left, {y}% from the top"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "D7qt10"
+msgstr "Focal point"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "c1gkaZ"
+msgstr "Click the part of the image that must stay visible when it is cropped. Use the arrow keys to move it."
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "PHxaYb"
+msgstr "focal point picker"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "UoHqjT"
+msgstr "Centre (default)"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "jXwIPj"
+msgstr "Reset to centre"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "XIaDY5"
+msgstr "Crop outlined on the image"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/focal-point-field.tsx
+msgid "Aj-8Pj"
+msgstr "All crops"
+
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/image-caption-mode-field.tsx
 msgid "ZPLjxQ"
 msgstr "Caption behavior"
@@ -2424,20 +2462,15 @@ msgstr "Uploading..."
 msgid "iS7BYy"
 msgstr "Showing <strong>{start, number}</strong> to <strong>{end, number}</strong> of <strong>{total, number}</strong> results"
 
-#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-relations-section.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/countries/_components/country-details.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/countries/_components/country-edit-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/governance-bodies/_components/governance-body-details.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/governance-bodies/_components/governance-body-edit-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/institutions/_components/institution-details.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/institutions/_components/institution-edit-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/working-groups/_components/working-group-details.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/working-groups/_components/working-group-edit-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/countries/[code]/edit/_components/delegated-country-edit-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/working-groups/[slug]/edit/_components/delegated-working-group-edit-form.tsx
-msgid "Tpy00S"
-msgstr "People"
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-picker-dialog.tsx
+msgid "5NGtVk"
+msgstr "The byline shows the person's current name and portrait."
 
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-picker-dialog.tsx
+msgid "KCZtz-"
+msgstr "Add a person"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-picker-dialog.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/person-relations-section.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/contributions/_components/contributions-page.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/guided-forms/_components/country-role-wizard.tsx
@@ -2452,6 +2485,35 @@ msgstr "People"
 #: app/(app)/[locale]/(dashboard)/dashboard/website/_components/article-contributors-section.tsx
 msgid "1mnmBr"
 msgstr "Person"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-picker-dialog.tsx
+msgid "n8dAw3"
+msgstr "Search for a person…"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-picker-dialog.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/persons/_components/person-social-media-fields.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/reporting-campaigns/_components/campaign-questions-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-claimed-contributors-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-projects-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-services-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-social-media-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/reporting/working-group-reports/_components/working-group-report-social-media-form.tsx
+msgid "2_2yg-"
+msgstr "Add"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/_components/person-relations-section.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/countries/_components/country-details.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/countries/_components/country-edit-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/governance-bodies/_components/governance-body-details.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/governance-bodies/_components/governance-body-edit-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/institutions/_components/institution-details.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/institutions/_components/institution-edit-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/working-groups/_components/working-group-details.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/working-groups/_components/working-group-edit-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/countries/[code]/edit/_components/delegated-country-edit-form.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/working-groups/[slug]/edit/_components/delegated-working-group-edit-form.tsx
+msgid "Tpy00S"
+msgstr "People"
 
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/person-relations-section.tsx
 msgid "ZH6dQd"
@@ -5367,16 +5429,6 @@ msgstr "Edit social media"
 msgid "snh6R6"
 msgstr "Label (optional)"
 
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/persons/_components/person-social-media-fields.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/administrator/reporting-campaigns/_components/campaign-questions-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-claimed-contributors-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-projects-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-services-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/reporting/country-reports/_components/country-report-social-media-form.tsx
-#: app/(app)/[locale]/(dashboard)/dashboard/reporting/working-group-reports/_components/working-group-report-social-media-form.tsx
-msgid "2_2yg-"
-msgstr "Add"
-
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/persons/_components/persons-page.tsx
 msgid "ArVBPN"
 msgstr "Manage all persons in the DARIAH knowledge base."
@@ -7318,8 +7370,8 @@ msgid "0nCIOP"
 msgstr "No assets match your filters."
 
 #: app/(app)/[locale]/(dashboard)/dashboard/website/assets/_components/edit-asset-metadata-dialog.tsx
-msgid "hXURkq"
-msgstr "Update label, alt text, and caption for this asset."
+msgid "wiDCsL"
+msgstr "Label, alt text, caption, and focal point belong to this asset, so changes apply wherever it is used."
 
 #: app/(app)/[locale]/(dashboard)/dashboard/website/assets/_components/edit-asset-metadata-dialog.tsx
 msgid "23lI3e"
@@ -7333,6 +7385,10 @@ msgstr "Dimensions"
 #: app/(app)/[locale]/(dashboard)/dashboard/website/assets/_components/upload-image-dialog.tsx
 msgid "DAQ44c"
 msgstr "Describe the image for accessibility"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/website/assets/_components/edit-asset-metadata-dialog.tsx
+msgid "mTFle9"
+msgstr "Shown with the image by default. Where the image is placed, the caption can be replaced or hidden for that placement only."
 
 #: app/(app)/[locale]/(dashboard)/dashboard/website/assets/_components/upload-image-dialog.tsx
 msgid "IWtpYt"

@@ -364,6 +364,33 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
               },
             ],
           },
+          "focalPoint": {
+            "anyOf": [
+              {
+                "properties": {
+                  "x": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number",
+                  },
+                  "y": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number",
+                  },
+                },
+                "required": [
+                  "x",
+                  "y",
+                ],
+                "type": "object",
+              },
+              {
+                "type": "null",
+              },
+            ],
+            "description": "Point to keep in view when cropping, as fractions of the source width and height from the top left; null means the centre",
+          },
           "height": {
             "anyOf": [
               {
@@ -402,7 +429,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
             "type": "string",
           },
           "srcUrl": {
-            "description": "Base url of the image-variant endpoint for this asset; append \`?w=\` and optionally \`&ar=\` to request a rendition",
+            "description": "Base url of the image-variant endpoint for this asset; append \`?w=\` and optionally \`&ar=\` (and \`&fp=\` with the focal point) to request a rendition",
             "type": "string",
           },
           "url": {
@@ -427,6 +454,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
           "width",
           "height",
           "aspectRatio",
+          "focalPoint",
           "mimeType",
           "alt",
           "license",
@@ -591,7 +619,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -611,7 +639,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -1072,7 +1100,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -1734,7 +1762,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -1754,7 +1782,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -2215,7 +2243,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -3097,7 +3125,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -3117,7 +3145,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -3578,7 +3606,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -4434,7 +4462,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -4454,7 +4482,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -4915,7 +4943,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -5879,7 +5907,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -5899,7 +5927,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -6360,7 +6388,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -7909,7 +7937,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -7929,7 +7957,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -8390,7 +8418,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -9568,6 +9596,33 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
               },
             ],
           },
+          "focalPoint": {
+            "anyOf": [
+              {
+                "properties": {
+                  "x": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number",
+                  },
+                  "y": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number",
+                  },
+                },
+                "required": [
+                  "x",
+                  "y",
+                ],
+                "type": "object",
+              },
+              {
+                "type": "null",
+              },
+            ],
+            "description": "Point to keep in view when cropping, as fractions of the source width and height from the top left; null means the centre",
+          },
           "height": {
             "anyOf": [
               {
@@ -9606,7 +9661,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
             "type": "string",
           },
           "srcUrl": {
-            "description": "Base url of the image-variant endpoint for this asset; append \`?w=\` and optionally \`&ar=\` to request a rendition",
+            "description": "Base url of the image-variant endpoint for this asset; append \`?w=\` and optionally \`&ar=\` (and \`&fp=\` with the focal point) to request a rendition",
             "type": "string",
           },
           "url": {
@@ -9631,6 +9686,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
           "width",
           "height",
           "aspectRatio",
+          "focalPoint",
           "mimeType",
           "alt",
           "caption",
@@ -9648,7 +9704,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -9668,7 +9724,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -10129,7 +10185,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -10922,7 +10978,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -10942,7 +10998,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -11403,7 +11459,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -11864,7 +11920,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -11884,7 +11940,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -12345,7 +12401,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -13687,7 +13743,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -13707,7 +13763,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -14168,7 +14224,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -14731,7 +14787,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -14751,7 +14807,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -15212,7 +15268,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -15944,7 +16000,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -15964,7 +16020,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -16425,7 +16481,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -17035,7 +17091,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -17055,7 +17111,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -17516,7 +17572,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -18436,7 +18492,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -18456,7 +18512,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -18917,7 +18973,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -20178,7 +20234,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -20198,7 +20254,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -20659,7 +20715,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -21465,7 +21521,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 {
                   "properties": {
                     "content": {
-                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                     },
                     "type": {
                       "const": "rich_text",
@@ -21485,7 +21541,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                           {
                             "properties": {
                               "content": {
-                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                               },
                               "type": {
                                 "const": "rich_text",
@@ -21946,7 +22002,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                                 {
                                   "properties": {
                                     "content": {
-                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item.",
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
                                     },
                                     "type": {
                                       "const": "rich_text",
@@ -23049,6 +23105,15 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
                 "16x9",
                 "21x9",
               ],
+              "type": "string",
+            },
+          },
+          {
+            "description": "The image's \`focalPoint\` as \`x,y\`, to give a crop around a moved point a url of its own. The crop always follows the point stored for the asset; this value only keys the cache. Requires an aspect ratio",
+            "in": "query",
+            "name": "fp",
+            "schema": {
+              "pattern": "^(?:0(?:\\.\\d{1,2})?|1(?:\\.0{1,2})?),(?:0(?:\\.\\d{1,2})?|1(?:\\.0{1,2})?)$",
               "type": "string",
             },
           },
