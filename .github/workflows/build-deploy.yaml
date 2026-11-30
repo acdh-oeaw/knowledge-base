@@ -45,19 +45,32 @@ jobs:
 
       - name: Resolve turbo version
         id: turbo
-        # Read the turbo version resolved in the lockfile catalog so the Dockerfile's pre-install
+        # Read the turbo version resolved in the lockfile so the Dockerfile's pre-install
         # `turbo prune` uses the same version as the repo (passed via the TURBO_VERSION build arg).
-        run:
-          echo "turbo_version=$(awk '/^catalogs:/{c=1} c&&/^    turbo:/{t=1} t&&/version:/{print $2; exit}' pnpm-lock.yaml)" >>
-          $GITHUB_OUTPUT
+        run: |
+          set -euo pipefail
+          version="$(
+            pnpm list turbo --json --depth 0 --lockfile-only --workspace-root \
+              | jq -r '.[0].devDependencies.turbo.version // empty'
+          )"
+          if [ -z "$version" ]; then
+            echo "Failed to resolve turbo version." >&2
+            exit 1
+          fi
+          echo "turbo_version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Resolve pnpm version
         id: pnpm
         # Read the pnpm version pinned in `package.json` so the Dockerfile installs the same version
         # (passed via the PNPM_VERSION build arg).
-        run:
-          echo "pnpm_version=$(node -p 'require("./package.json").devEngines.packageManager.version')" >>
-          $GITHUB_OUTPUT
+        run: |
+          set -euo pipefail
+          version="$(jq -r '.devEngines.packageManager.version // empty' package.json)"
+          if [ -z "$version" ]; then
+            echo "Failed to resolve pnpm version." >&2
+            exit 1
+          fi
+          echo "pnpm_version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Detect affected apps
         id: changes

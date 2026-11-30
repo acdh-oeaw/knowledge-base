@@ -102,13 +102,13 @@ catalog:
   npm-run-all2: ^9.1.0
   openapi-types: ^12.1.3
   oxfmt: ^0.80.0
-  oxlint: 1.78.0
+  oxlint: ^1.95.0
   oxlint-tsgolint: ^7.0.2009
   pdfkit: ^0.19.1
   pg: ^8.23.0
   pino: ^10.3.1
   pino-pretty: ^13.1.3
-  playwright: ^1.62.1
+  playwright: ^1.65.1
   po-parser: ^2.2.0
   react: ^19.2.8
   react-aria: ^3.51.0
