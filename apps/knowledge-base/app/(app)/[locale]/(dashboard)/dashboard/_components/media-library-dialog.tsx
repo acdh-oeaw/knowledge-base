@@ -5,8 +5,6 @@ import { createActionStateInitial } from "@dariah-eric/next-lib/actions";
 import type { AssetPrefix } from "@dariah-eric/storage/config";
 import { Button, buttonStyles } from "@dariah-eric/ui/button";
 import { Label } from "@dariah-eric/ui/field";
-import { Form } from "@dariah-eric/ui/form";
-import { FormStatus } from "@dariah-eric/ui/form-status";
 import { GridList, GridListItem } from "@dariah-eric/ui/grid-list";
 import { Input } from "@dariah-eric/ui/input";
 import {
@@ -31,6 +29,7 @@ import {
 	Fragment,
 	type ReactNode,
 	useEffect,
+	useRef,
 	useState,
 	useTransition,
 } from "react";
@@ -138,9 +137,7 @@ export function MediaLibraryDialog<T extends AssetPrefix>(
 	const [licenseOptions, setLicenseOptions] = useState<Array<LicenseOption>>([]);
 	const [isUploading, startUploading] = useTransition();
 
-	const [uploadState, setUploadState] = useState<Awaited<ReturnType<typeof uploadImageAction>>>(
-		createActionStateInitial(),
-	);
+	const uploadFormRef = useRef<HTMLFormElement>(null);
 
 	const hasPrev = offset > 0;
 	const hasNext = displayedAssets.length === mediaLibraryPageSize;
@@ -176,7 +173,7 @@ export function MediaLibraryDialog<T extends AssetPrefix>(
 		setPendingFile(null);
 		setPendingFileUrl(null);
 		setUploadError(null);
-		setUploadState(createActionStateInitial());
+		uploadFormRef.current?.reset();
 	}
 
 	/**
@@ -353,7 +350,6 @@ export function MediaLibraryDialog<T extends AssetPrefix>(
 		formData.append("file", pendingFile);
 		startUploading(async () => {
 			const result = await uploadImageAction(createActionStateInitial(), formData);
-			setUploadState(result);
 
 			if (result.status === "success") {
 				// The upload action returns no label; `uploadAsset` stores `label ?? file.name`, so the
@@ -642,14 +638,10 @@ export function MediaLibraryDialog<T extends AssetPrefix>(
 							id="upload"
 							shouldPreserveState={true}
 						>
-							{/* `Form` keeps the entered values when the upload fails; the modal unmounts its content
-							    when closed, so the fields start empty each time. */}
-							<Form action={handleUploadAction} id="upload-form" state={uploadState}>
+							<form ref={uploadFormRef} action={handleUploadAction} id="upload-form">
 								<input name="prefix" type="hidden" value={selectedPrefix} />
 
 								<div className="flex flex-col gap-4">
-									<FormStatus state={uploadState} />
-
 									<div className="flex flex-wrap items-start gap-4">
 										<FileTrigger acceptedFileTypes={acceptedFileTypes} onSelect={handleFileChoose}>
 											<Button intent="outline" type="button">
@@ -704,7 +696,7 @@ export function MediaLibraryDialog<T extends AssetPrefix>(
 										</SelectContent>
 									</Select>
 								</div>
-							</Form>
+							</form>
 						</TabPanel>
 					</Tabs>
 				</ModalBody>
