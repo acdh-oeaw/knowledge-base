@@ -1,18 +1,59 @@
 {
 	"$schema": "./node_modules/lefthook/schema.json",
+	"templates": {
+		"oxlint": "pnpm exec oxlint --fix --report-unused-disable-directives --type-aware --type-check"
+	},
 	"pre-commit": {
 		"commands": {
 			"oxlint": {
-				"run": "bun oxlint --fix --report-unused-disable-directives --type-aware --type-check {staged_files}",
+				"glob": "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}",
+				"exclude": [
+					"apps/api/**",
+					"apps/knowledge-base/**",
+					"packages/configs/**",
+					"packages/database/**",
+					"packages/ui/**"
+				],
+				"run": "{oxlint} {staged_files}",
+				"stage_fixed": true
+			},
+			"oxlint-api": {
+				"root": "apps/api/",
+				"glob": "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}",
+				"run": "{oxlint} {staged_files}",
+				"stage_fixed": true
+			},
+			"oxlint-knowledge-base": {
+				"root": "apps/knowledge-base/",
+				"glob": "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}",
+				"run": "{oxlint} {staged_files}",
+				"stage_fixed": true
+			},
+			"oxlint-configs": {
+				"root": "packages/configs/",
+				"glob": "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}",
+				"run": "{oxlint} {staged_files}",
+				"stage_fixed": true
+			},
+			"oxlint-database": {
+				"root": "packages/database/",
+				"glob": "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}",
+				"run": "{oxlint} {staged_files}",
+				"stage_fixed": true
+			},
+			"oxlint-ui": {
+				"root": "packages/ui/",
+				"glob": "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}",
+				"run": "{oxlint} {staged_files}",
 				"stage_fixed": true
 			},
 			"stylelint": {
 				"glob": "*.css",
-				"run": "bun stylelint --fix {staged_files}",
+				"run": "pnpm exec stylelint --fix {staged_files}",
 				"stage_fixed": true
 			},
 			"oxfmt": {
-				"run": "bun oxfmt --no-error-on-unmatched-pattern --write {staged_files}",
+				"run": "pnpm exec oxfmt --no-error-on-unmatched-pattern --write {staged_files}",
 				"stage_fixed": true
 			}
 		}
