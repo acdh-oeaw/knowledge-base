@@ -122,15 +122,11 @@ const config = defineConfig({
 		"react/no-unknown-property": "warn",
 		"react/only-export-components": "off",
 		"react/prefer-function-component": "error",
-		/**
-		 * React compiler rules, enabled by the correctness category since oxlint 1.9x. Warn until
-		 * existing violations are fixed.
-		 */
-		"react/no-deriving-state-in-effects": "warn",
-		"react/preserve-manual-memoization": "warn",
-		"react/purity": "warn",
-		"react/refs": "warn",
-		"react/set-state-in-effect": "warn",
+		"react/no-deriving-state-in-effects": "error",
+		"react/preserve-manual-memoization": "error",
+		"react/purity": "error",
+		"react/refs": "error",
+		"react/set-state-in-effect": "error",
 
 		/**
 		 * ============================================================================================
