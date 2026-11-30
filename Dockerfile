@@ -1,9 +1,13 @@
 # syntax=docker/dockerfile:1
 
+# The node.js version is supplied as a build arg (resolved by `pnpm/setup` from `devEngines.runtime`
+# in `package.json` in CI), so the image runs the same version as CI.
+ARG NODE_VERSION
+
 # base
 # -------------------------------------------------------------------------------------------------
 
-FROM node:26-alpine AS base
+FROM node:${NODE_VERSION:?required}-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PNPM_HOME:$PATH"
 ENV CI=true
@@ -12,8 +16,8 @@ ENV CI=true
 # @see {@link https://github.com/pnpm/pnpm/issues/11865}
 ENV pnpm_config_verify_deps_before_run=false
 # Node.js 26 deprecates corepack, so we fetch the standalone pnpm binary directly. The version is
-# supplied as a build arg (read from `devEngines.packageManager` in `package.json` in CI), so it
-# matches the version pinned in the repo.
+# supplied as a build arg (resolved by `pnpm/setup` from `devEngines.packageManager` in `package.json`
+# in CI), so it matches the version pinned in the repo.
 ARG PNPM_VERSION
 ARG TARGETARCH
 RUN set -eu; \

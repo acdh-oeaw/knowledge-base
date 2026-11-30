@@ -22,7 +22,8 @@ jobs:
       has_changes: ${{ steps.changes.outputs.has_changes }}
       repository: ${{ steps.repository.outputs.repository }}
       turbo_version: ${{ steps.turbo.outputs.turbo_version }}
-      pnpm_version: ${{ steps.pnpm.outputs.pnpm_version }}
+      node_version: ${{ steps.versions.outputs.node_version }}
+      pnpm_version: ${{ steps.versions.outputs.pnpm_version }}
 
     steps:
       - name: Checkout repository
@@ -33,10 +34,26 @@ jobs:
 
       # Installs pnpm and node.js, as declared in `devEngines` in `package.json`.
       - name: Install pnpm and node.js
+        id: setup
         uses: pnpm/setup@v3
         with:
           cache: true
           install: false
+
+      - name: Get pnpm and node.js versions
+        id: versions
+        # Read the versions `pnpm/setup` resolved from `devEngines`, so the Dockerfile uses the same
+        # node.js and pnpm versions (passed via the NODE_VERSION and PNPM_VERSION build args).
+        env:
+          NODE_VERSION: "${{ steps.setup.outputs.runtime-version }}"
+        run: |
+          set -euo pipefail
+          if [ -z "$NODE_VERSION" ]; then
+            echo "Failed to resolve node.js version." >&2
+            exit 1
+          fi
+          echo "node_version=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
+          echo "pnpm_version=$(pnpm --version)" >> "$GITHUB_OUTPUT"
 
       - name: Set lowercase repository name
         id: repository
@@ -58,19 +75,6 @@ jobs:
             exit 1
           fi
           echo "turbo_version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Resolve pnpm version
-        id: pnpm
-        # Read the pnpm version pinned in `package.json` so the Dockerfile installs the same version
-        # (passed via the PNPM_VERSION build arg).
-        run: |
-          set -euo pipefail
-          version="$(jq -r '.devEngines.packageManager.version // empty' package.json)"
-          if [ -z "$version" ]; then
-            echo "Failed to resolve pnpm version." >&2
-            exit 1
-          fi
-          echo "pnpm_version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Detect affected apps
         id: changes
@@ -163,6 +167,7 @@ jobs:
           tags: "${{ steps.meta.outputs.tags }}"
           labels: "${{ steps.meta.outputs.labels }}"
           build-args: |
+            "NODE_VERSION=${{ needs.config.outputs.node_version }}"
             "PNPM_VERSION=${{ needs.config.outputs.pnpm_version }}"
             "TURBO_VERSION=${{ needs.config.outputs.turbo_version }}"
             "NEXT_PUBLIC_APP_BASE_URL=${{ vars.NEXT_PUBLIC_APP_BASE_URL }}"
@@ -262,6 +267,7 @@ jobs:
           tags: "${{ steps.meta-migrate.outputs.tags }}"
           labels: "${{ steps.meta-migrate.outputs.labels }}"
           build-args: |
+            "NODE_VERSION=${{ needs.config.outputs.node_version }}"
             "PNPM_VERSION=${{ needs.config.outputs.pnpm_version }}"
             "TURBO_VERSION=${{ needs.config.outputs.turbo_version }}"
           secrets: |
