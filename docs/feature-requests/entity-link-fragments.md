@@ -50,7 +50,7 @@ is supported are listed [below](#links-to-point-at-the-early-career-section).
    target summary. Largest part, but a single field.
 4. **Link cleanup**: rich-text blocks belong to one locale version, so a per-locale fragment can be
    stored on each link. Extend `LegacyClariahAtEntity` with e.g. `fragments?: { de?: string; en?:
-string }`, select the block's locale in `computeCleanups`, and pick the fragment by it.
+   string }`, select the block's locale in `computeCleanups`, and pick the fragment by it.
    Also decide whether old urls _with_ a fragment may then become entity links carrying it instead
    of going to review (the old site's anchors will not match the new ones, so probably not).
 
