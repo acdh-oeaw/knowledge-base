@@ -3141,3 +3141,201 @@ export async function checkDuplicateSshocMarketplaceActorIds(
 
 	return { findings, errors };
 }
+
+const institutionalRepresentativeRoleTypes = [
+	"institutional_representative",
+	"institutional_representative_deputy",
+] as const satisfies ReadonlyArray<(typeof schema.personRoleTypesEnum)[number]>;
+
+export type InstitutionalRepresentativeRoleType =
+	(typeof institutionalRepresentativeRoleTypes)[number];
+
+interface InstitutionalRepresentative {
+	/** The `persons_to_organisational_units` row of the representative role. */
+	relationId: string;
+	personDocumentId: string;
+	consortiumDocumentId: string;
+	roleType: InstitutionalRepresentativeRoleType;
+	/**
+	 * The institutions the representation is derived to be for. Exactly one when the data is
+	 * consistent; empty or several otherwise.
+	 */
+	institutionDocumentIds: Array<string>;
+}
+
+/**
+ * The currently active institutional representatives, with the institutions derived for each.
+ * Restricted to the given consortia when `consortiumDocumentIds` is passed.
+ */
+async function getInstitutionalRepresentatives(
+	db: Database | Transaction,
+	options: { consortiumDocumentIds?: Array<string> } = {},
+): Promise<Array<InstitutionalRepresentative>> {
+	const { consortiumDocumentIds } = options;
+
+	if (consortiumDocumentIds?.length === 0) {
+		return [];
+	}
+
+	const roleTypes = sql.join(
+		institutionalRepresentativeRoleTypes.map((type) => sql`${type}`),
+		sql`, `,
+	);
+	const consortiumFilter =
+		consortiumDocumentIds != null
+			? sql`and r.organisational_unit_document_id in (${sql.join(
+					consortiumDocumentIds.map((id) => sql`${id}::uuid`),
+					sql`, `,
+				)})`
+			: sql``;
+
+	const result = await db.execute<{
+		relation_id: string;
+		person_document_id: string;
+		consortium_document_id: string;
+		role_type: InstitutionalRepresentativeRoleType;
+		institution_document_ids: Array<string>;
+	}>(sql`
+		select
+			r.id::text as relation_id,
+			r.person_document_id::text as person_document_id,
+			r.organisational_unit_document_id::text as consortium_document_id,
+			rt.type as role_type,
+			institutions.ids as institution_document_ids
+		from persons_to_organisational_units r
+		join person_role_types rt on rt.id = r.role_type_id and rt.type in (${roleTypes})
+		cross join lateral (
+			-- An aggregate over no rows still returns one row, so every representative is kept, with an
+			-- empty list when no institution can be derived.
+			select coalesce(
+				array_agg(distinct a.organisational_unit_document_id::text order by a.organisational_unit_document_id::text),
+				'{}'
+			) as ids
+			from persons_to_organisational_units a
+			join person_role_types art on art.id = a.role_type_id and art.type = 'is_affiliated_with'
+			join organisational_units_to_units m
+				on m.unit_document_id = a.organisational_unit_document_id
+				and m.related_unit_document_id = r.organisational_unit_document_id
+				and m.duration @> now()
+			join organisational_unit_status ms on ms.id = m.status and ms.status = 'is_member_of'
+			where a.person_document_id = r.person_document_id and a.duration @> now()
+		) institutions
+		where r.duration @> now() ${consortiumFilter}
+		order by r.organisational_unit_document_id, rt.type, r.person_document_id
+	`);
+
+	return result.rows.map((row) => {
+		return {
+			relationId: row.relation_id,
+			personDocumentId: row.person_document_id,
+			consortiumDocumentId: row.consortium_document_id,
+			roleType: row.role_type,
+			institutionDocumentIds: row.institution_document_ids,
+		};
+	});
+}
+
+export type InstitutionalRepresentativeFindingKind = "no_institution" | "several_institutions";
+
+interface EntityRef {
+	documentId: string;
+	label: string;
+	/** A published slug, so the dashboard can link to the entity; null when it has none. */
+	slug: string | null;
+}
+
+export interface InstitutionalRepresentativeFinding {
+	kind: InstitutionalRepresentativeFindingKind;
+	relationId: string;
+	roleType: InstitutionalRepresentativeRoleType;
+	person: EntityRef;
+	consortium: EntityRef;
+	/** The institutions derived, for `several_institutions`; empty for `no_institution`. */
+	institutions: Array<EntityRef>;
+}
+
+export interface InstitutionalRepresentativeCheckResult {
+	findings: Array<InstitutionalRepresentativeFinding>;
+}
+
+/** Labels and a published slug for the given entity documents. */
+async function getEntityRefs(
+	db: Database | Transaction,
+	documentIds: Array<string>,
+): Promise<Map<string, EntityRef>> {
+	if (documentIds.length === 0) {
+		return new Map();
+	}
+
+	const result = await db.execute<{ id: string; label: string | null; slug: string | null }>(sql`
+		select e.id::text, e.label,
+			(
+				select s.value from slugs s
+				join locales l on l.id = s.locale_id
+				where s.entity_id = e.id and s.is_published
+				order by l.is_default desc, s.value
+				limit 1
+			) as slug
+		from entities e
+		where e.id in (${sql.join(
+			documentIds.map((id) => sql`${id}::uuid`),
+			sql`, `,
+		)})
+	`);
+
+	return new Map(
+		result.rows.map((row) => [
+			row.id,
+			{ documentId: row.id, label: row.label ?? row.id, slug: row.slug },
+		]),
+	);
+}
+
+/**
+ * Active institutional representatives for whom the institution cannot be derived from their
+ * affiliation: none of their affiliations is with a member of the consortium, or several are.
+ * Curators fix these by adding or ending an affiliation (or the membership).
+ */
+export async function checkInstitutionalRepresentatives(
+	db: Database | Transaction,
+): Promise<InstitutionalRepresentativeCheckResult> {
+	const representatives = (await getInstitutionalRepresentatives(db)).filter(
+		(representative) => representative.institutionDocumentIds.length !== 1,
+	);
+
+	const refs = await getEntityRefs(db, [
+		...new Set(
+			representatives.flatMap((representative) => [
+				representative.personDocumentId,
+				representative.consortiumDocumentId,
+				...representative.institutionDocumentIds,
+			]),
+		),
+	]);
+
+	function ref(documentId: string): EntityRef {
+		return refs.get(documentId) ?? { documentId, label: documentId, slug: null };
+	}
+
+	const findings = representatives
+		.map((representative): InstitutionalRepresentativeFinding => {
+			return {
+				kind:
+					representative.institutionDocumentIds.length === 0
+						? "no_institution"
+						: "several_institutions",
+				relationId: representative.relationId,
+				roleType: representative.roleType,
+				person: ref(representative.personDocumentId),
+				consortium: ref(representative.consortiumDocumentId),
+				institutions: representative.institutionDocumentIds.map((id) => ref(id)),
+			};
+		})
+		.toSorted(
+			(a, b) =>
+				a.consortium.label.localeCompare(b.consortium.label) ||
+				a.person.label.localeCompare(b.person.label),
+		);
+
+	return { findings };
+}

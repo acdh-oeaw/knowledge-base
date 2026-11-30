@@ -7,6 +7,7 @@ import { DuplicateAssetsSection } from "@/app/(app)/[locale]/(dashboard)/dashboa
 import { EmptyContentBlocksSection } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/empty-content-blocks-section";
 import { HeadingHierarchySection } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/heading-hierarchy-section";
 import { InactiveUnitRelationsSection } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/inactive-unit-relations-section";
+import { InstitutionalRepresentativesSection } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-section";
 import { MaintenanceDashboard } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-dashboard";
 import { MaintenanceSectionFallback } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-section-fallback";
 import { MutuallyExclusiveRelationsSection } from "@/app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/mutually-exclusive-relations-section";
@@ -94,6 +95,11 @@ export default async function DashboardAdministratorMaintenancePage(
 			unusedSocialMedia={
 				<Suspense fallback={<MaintenanceSectionFallback />}>
 					<UnusedSocialMediaSection />
+				</Suspense>
+			}
+			institutionalRepresentatives={
+				<Suspense fallback={<MaintenanceSectionFallback />}>
+					<InstitutionalRepresentativesSection />
 				</Suspense>
 			}
 			webAddresses={

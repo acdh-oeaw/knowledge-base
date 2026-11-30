@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4251f5c7-61c4-4f3a-9633-f2e6e0b9ac6e",
+  "prevIds": [
+    "14d21459-3af9-4746-8986-0cf5962383d5"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_role_types"
+      ],
+      "writes": [
+        "s|ck|public.person_role_types.person_role_types_type_enum_check"
+      ],
+      "reads": [
+        "n|tbl|public.person_role_types",
+        "n|sch|public",
+        "n|col|public.person_role_types.type",
+        "e|col|public.person_role_types.type"
+      ],
+      "sqlHash": "57609cd1a7d2643c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"person_role_types\",\"person_role_types_type_enum_check\"]",
+      "set": {
+        "value": "\"type\" in ('is_affiliated_with', 'is_chair_of', 'is_vice_chair_of', 'is_member_of', 'is_contact_for', 'is_content_manager_for', 'national_coordinator', 'national_coordinator_deputy', 'national_coordination_staff', 'national_representative', 'national_representative_deputy', 'institutional_representative', 'institutional_representative_deputy')"
+      }
+    }
+  ]
+}

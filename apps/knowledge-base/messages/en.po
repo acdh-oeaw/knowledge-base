@@ -2000,6 +2000,7 @@ msgstr "Working group reports"
 
 #: app/(app)/[locale]/(dashboard)/dashboard/_components/dashboard-sidebar.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/countries/_components/country-details.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/national-consortia/_components/national-consortium-form.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/countries/[code]/(index)/page.tsx
 msgid "cVwexr"
@@ -2476,6 +2477,7 @@ msgstr "Add a person"
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/guided-forms/_components/country-role-wizard.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/guided-forms/_components/wizard-review.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/inactive-unit-relations-check.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/paired-relations-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/persons/_components/person-form.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/project-affiliations/_components/project-affiliations-page.tsx
@@ -4586,6 +4588,7 @@ msgstr "Affected periods"
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/country-membership-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/heading-hierarchy-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/inactive-unit-relations-check.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/mutually-exclusive-relations-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/paired-relations-check.tsx
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/unit-relation-requirements-check.tsx
@@ -4778,6 +4781,31 @@ msgstr "Periods"
 msgid "6xofYo"
 msgstr "Unit inactive since"
 
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
+msgid "w5E8yO"
+msgstr "no member institution"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
+msgid "OI1E4S"
+msgstr "several member institutions"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-dashboard.tsx
+msgid "AuukEU"
+msgstr "Institutional representatives"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
+msgid "nFXP1b"
+msgstr "Problem"
+
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
+msgid "p6JtO8"
+msgstr "None of the person's current affiliations is with a current member of this consortium. Add the affiliation, or check the institution's membership."
+
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/institutional-representatives-check.tsx
+msgid "-rRq0k"
+msgstr "The person is affiliated with several members, so the institution represented is ambiguous. End the affiliations that no longer apply:"
+
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-dashboard.tsx
 msgid "6EvqZu"
 msgstr "Data-integrity checks and cleanup actions for administrators."
@@ -4819,6 +4847,10 @@ msgstr "Web addresses"
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-dashboard.tsx
 msgid "5UqO6_"
 msgstr "Pairs of relations which must always be recorded together, e.g. a national representative must also be a member of the General Assembly, and a national coordinator must also be a member of the National Coordinator Committee, for the same period."
+
+#: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-dashboard.tsx
+msgid "naFDLY"
+msgstr "Current institutional representatives (and deputies) of a national consortium for whom the institution they represent cannot be derived. The institution is the one the person is affiliated with that is a member of the consortium, so exactly one current affiliation must be with a current member."
 
 #: app/(app)/[locale]/(dashboard)/dashboard/administrator/maintenance/_components/maintenance-dashboard.tsx
 msgid "klpL3K"

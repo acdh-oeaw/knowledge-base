@@ -267,7 +267,9 @@ test.describe("working groups admin", () => {
 			workingGroupsPage.page.getByRole("menuitem", { name: "End relation" }),
 		).toBeHidden();
 		await workingGroupsPage.page.keyboard.press("Escape");
-		await expect(workingGroupsPage.relationsTable().getByText("present")).toBeHidden();
+		await expect(
+			workingGroupsPage.relationsTable().getByText("present", { exact: true }),
+		).toBeHidden();
 
 		// Verify end date persisted.
 		const updatedRelations = await db.getUnitRelationsByUnitVersionId(workingGroup!.id);

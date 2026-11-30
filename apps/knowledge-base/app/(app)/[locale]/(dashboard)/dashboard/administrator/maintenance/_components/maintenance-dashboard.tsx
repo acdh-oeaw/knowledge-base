@@ -18,6 +18,7 @@ interface MaintenanceDashboardProps {
 	emptyContentBlocks: ReactNode;
 	headingHierarchy: ReactNode;
 	inactiveUnitRelations: ReactNode;
+	institutionalRepresentatives: ReactNode;
 	mutuallyExclusiveRelations: ReactNode;
 	pairedRelations: ReactNode;
 	richText: ReactNode;
@@ -34,6 +35,7 @@ export function MaintenanceDashboard(props: Readonly<MaintenanceDashboardProps>)
 		emptyContentBlocks,
 		headingHierarchy,
 		inactiveUnitRelations,
+		institutionalRepresentatives,
 		mutuallyExclusiveRelations,
 		pairedRelations,
 		richText,
@@ -64,6 +66,7 @@ export function MaintenanceDashboard(props: Readonly<MaintenanceDashboardProps>)
 					<Tabs>
 						<TabList aria-label={t("Data-integrity checks")}>
 							<Tab id="paired-relations">{t("Paired relations")}</Tab>
+							<Tab id="institutional-representatives">{t("Institutional representatives")}</Tab>
 							<Tab id="unit-relation-requirements">{t("Required relations")}</Tab>
 							<Tab id="mutually-exclusive-relations">{t("Conflicting relations")}</Tab>
 							<Tab id="country-membership">{t("Country membership")}</Tab>
@@ -79,6 +82,19 @@ export function MaintenanceDashboard(props: Readonly<MaintenanceDashboardProps>)
 							</p>
 
 							{pairedRelations}
+						</TabPanel>
+
+						<TabPanel
+							id="institutional-representatives"
+							className="flex flex-col gap-y-(--layout-padding)"
+						>
+							<p className="text-sm text-balance text-muted-fg">
+								{t(
+									"Current institutional representatives (and deputies) of a national consortium for whom the institution they represent cannot be derived. The institution is the one the person is affiliated with that is a member of the consortium, so exactly one current affiliation must be with a current member.",
+								)}
+							</p>
+
+							{institutionalRepresentatives}
 						</TabPanel>
 
 						<TabPanel
