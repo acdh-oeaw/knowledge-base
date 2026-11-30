@@ -63,6 +63,40 @@ env:
   TURBO_TOKEN: "${{ secrets.TURBO_TOKEN }}"
 
 jobs:
+  config:
+    name: Configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    outputs:
+      playwright_version: ${{ steps.playwright.outputs.playwright_version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Installs pnpm and node.js, as declared in `devEngines` in `package.json`.
+      - name: Install pnpm and node.js
+        uses: pnpm/setup@v3
+        with:
+          install: false
+
+      - name: Resolve playwright version
+        id: playwright
+        # Read the `@playwright/test` version resolved in the lockfile, so the e2e jobs run in the
+        # playwright container image which ships the matching browsers.
+        run: |
+          set -euo pipefail
+          version="$(
+            pnpm list @playwright/test --json --depth 0 --lockfile-only --workspace-root \
+              | jq -r '.[0].devDependencies["@playwright/test"].version // empty'
+          )"
+          if [ -z "$version" ]; then
+            echo "Failed to resolve @playwright/test version." >&2
+            exit 1
+          fi
+          echo "playwright_version=$version" >> "$GITHUB_OUTPUT"
+
   validate:
     name: Validate
     runs-on: ubuntu-24.04
@@ -146,9 +180,10 @@ jobs:
 
   e2e:
     name: End-to-end tests / ${{ matrix.name }}
+    needs: [config]
     runs-on: ubuntu-24.04
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.config.outputs.playwright_version }}-noble
       options: --user 1001 --ipc=host
     timeout-minutes: 60
 
