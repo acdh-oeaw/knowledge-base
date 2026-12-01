@@ -10944,7 +10944,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
         "type": "object",
       },
       "InstitutionDetail": {
-        "description": "Institution, with its description and the locales it is published in",
+        "description": "Institution, with its description, its representatives in national consortia and the locales it is published in",
         "properties": {
           "acronym": {
             "anyOf": [
@@ -11844,6 +11844,12 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
           "name": {
             "type": "string",
           },
+          "representatives": {
+            "items": {
+              "$ref": "#/components/schemas/InstitutionRepresentative",
+            },
+            "type": "array",
+          },
           "ror": {
             "anyOf": [
               {
@@ -11882,6 +11888,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
           "country",
           "logo",
           "translations",
+          "representatives",
         ],
         "type": "object",
       },
@@ -11891,6 +11898,912 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
           "$ref": "#/components/schemas/Institution",
         },
         "type": "array",
+      },
+      "InstitutionRepresentative": {
+        "description": "Person representing the institution in a national consortium, derived from the person's affiliation with the institution",
+        "properties": {
+          "biography": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "content": {
+                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
+                    },
+                    "type": {
+                      "const": "rich_text",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "content",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "blocks": {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "properties": {
+                              "content": {
+                                "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
+                              },
+                              "type": {
+                                "const": "rich_text",
+                              },
+                            },
+                            "required": [
+                              "type",
+                              "content",
+                            ],
+                            "type": "object",
+                          },
+                          {
+                            "properties": {
+                              "caption": {
+                                "anyOf": [
+                                  {},
+                                  {
+                                    "type": "null",
+                                  },
+                                ],
+                              },
+                              "captionSource": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "asset",
+                                      "block",
+                                    ],
+                                    "type": "string",
+                                  },
+                                  {
+                                    "type": "null",
+                                  },
+                                ],
+                              },
+                              "image": {
+                                "$ref": "#/components/schemas/BlockImage",
+                              },
+                              "layout": {
+                                "enum": [
+                                  "default",
+                                  "wide",
+                                  "full",
+                                  "float-start",
+                                  "float-end",
+                                ],
+                                "type": "string",
+                              },
+                              "type": {
+                                "const": "image",
+                              },
+                            },
+                            "required": [
+                              "type",
+                              "image",
+                              "caption",
+                              "captionSource",
+                              "layout",
+                            ],
+                            "type": "object",
+                          },
+                          {
+                            "properties": {
+                              "caption": {
+                                "anyOf": [
+                                  {},
+                                  {
+                                    "type": "null",
+                                  },
+                                ],
+                              },
+                              "embedUrl": {
+                                "type": "string",
+                              },
+                              "title": {
+                                "type": "string",
+                              },
+                              "type": {
+                                "const": "embed",
+                              },
+                              "url": {
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "type",
+                              "url",
+                              "embedUrl",
+                              "title",
+                              "caption",
+                            ],
+                            "type": "object",
+                          },
+                          {
+                            "properties": {
+                              "caption": {
+                                "anyOf": [
+                                  {},
+                                  {
+                                    "type": "null",
+                                  },
+                                ],
+                              },
+                              "items": {
+                                "items": {
+                                  "properties": {
+                                    "caption": {
+                                      "anyOf": [
+                                        {},
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "captionSource": {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "asset",
+                                            "block",
+                                          ],
+                                          "type": "string",
+                                        },
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "image": {
+                                      "$ref": "#/components/schemas/BlockImage",
+                                    },
+                                  },
+                                  "required": [
+                                    "image",
+                                    "caption",
+                                    "captionSource",
+                                  ],
+                                  "type": "object",
+                                },
+                                "type": "array",
+                              },
+                              "layout": {
+                                "enum": [
+                                  "carousel",
+                                  "grid",
+                                ],
+                                "type": "string",
+                              },
+                              "type": {
+                                "const": "gallery",
+                              },
+                            },
+                            "required": [
+                              "type",
+                              "layout",
+                              "caption",
+                              "items",
+                            ],
+                            "type": "object",
+                          },
+                          {
+                            "properties": {
+                              "caption": {
+                                "anyOf": [
+                                  {},
+                                  {
+                                    "type": "null",
+                                  },
+                                ],
+                              },
+                              "captionSource": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "asset",
+                                      "block",
+                                    ],
+                                    "type": "string",
+                                  },
+                                  {
+                                    "type": "null",
+                                  },
+                                ],
+                              },
+                              "content": {},
+                              "image": {
+                                "$ref": "#/components/schemas/BlockImage",
+                              },
+                              "side": {
+                                "enum": [
+                                  "start",
+                                  "end",
+                                ],
+                                "type": "string",
+                              },
+                              "type": {
+                                "const": "media_text",
+                              },
+                            },
+                            "required": [
+                              "type",
+                              "image",
+                              "side",
+                              "content",
+                              "caption",
+                              "captionSource",
+                            ],
+                            "type": "object",
+                          },
+                        ],
+                      },
+                      "type": "array",
+                    },
+                    "intent": {
+                      "enum": [
+                        "neutral",
+                        "info",
+                        "warning",
+                        "danger",
+                        "success",
+                      ],
+                      "type": "string",
+                    },
+                    "title": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "type": {
+                      "const": "callout",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "intent",
+                    "title",
+                    "blocks",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "caption": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "embedUrl": {
+                      "type": "string",
+                    },
+                    "title": {
+                      "type": "string",
+                    },
+                    "type": {
+                      "const": "embed",
+                    },
+                    "url": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "url",
+                    "embedUrl",
+                    "title",
+                    "caption",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "caption": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "captionSource": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "asset",
+                            "block",
+                          ],
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "image": {
+                      "$ref": "#/components/schemas/BlockImage",
+                    },
+                    "layout": {
+                      "enum": [
+                        "default",
+                        "wide",
+                        "full",
+                        "float-start",
+                        "float-end",
+                      ],
+                      "type": "string",
+                    },
+                    "type": {
+                      "const": "image",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "image",
+                    "caption",
+                    "captionSource",
+                    "layout",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "dataType": {
+                      "enum": [
+                        "events",
+                        "funding_calls",
+                        "impact_case_studies",
+                        "news",
+                        "opportunities",
+                        "pages",
+                        "spotlight_articles",
+                      ],
+                      "type": "string",
+                    },
+                    "limit": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "type": {
+                      "const": "data",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "dataType",
+                    "limit",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "caption": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "captionSource": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "asset",
+                            "block",
+                          ],
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "ctas": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                              },
+                              "url": {
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "label",
+                              "url",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "eyebrow": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "image": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/BlockImage",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "title": {
+                      "type": "string",
+                    },
+                    "type": {
+                      "const": "hero",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "eyebrow",
+                    "image",
+                    "caption",
+                    "captionSource",
+                    "ctas",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "blocks": {
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "content": {
+                                      "description": "Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null).",
+                                    },
+                                    "type": {
+                                      "const": "rich_text",
+                                    },
+                                  },
+                                  "required": [
+                                    "type",
+                                    "content",
+                                  ],
+                                  "type": "object",
+                                },
+                                {
+                                  "properties": {
+                                    "caption": {
+                                      "anyOf": [
+                                        {},
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "captionSource": {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "asset",
+                                            "block",
+                                          ],
+                                          "type": "string",
+                                        },
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "image": {
+                                      "$ref": "#/components/schemas/BlockImage",
+                                    },
+                                    "layout": {
+                                      "enum": [
+                                        "default",
+                                        "wide",
+                                        "full",
+                                        "float-start",
+                                        "float-end",
+                                      ],
+                                      "type": "string",
+                                    },
+                                    "type": {
+                                      "const": "image",
+                                    },
+                                  },
+                                  "required": [
+                                    "type",
+                                    "image",
+                                    "caption",
+                                    "captionSource",
+                                    "layout",
+                                  ],
+                                  "type": "object",
+                                },
+                                {
+                                  "properties": {
+                                    "caption": {
+                                      "anyOf": [
+                                        {},
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "embedUrl": {
+                                      "type": "string",
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                    },
+                                    "type": {
+                                      "const": "embed",
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                    },
+                                  },
+                                  "required": [
+                                    "type",
+                                    "url",
+                                    "embedUrl",
+                                    "title",
+                                    "caption",
+                                  ],
+                                  "type": "object",
+                                },
+                                {
+                                  "properties": {
+                                    "caption": {
+                                      "anyOf": [
+                                        {},
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "items": {
+                                      "items": {
+                                        "properties": {
+                                          "caption": {
+                                            "anyOf": [
+                                              {},
+                                              {
+                                                "type": "null",
+                                              },
+                                            ],
+                                          },
+                                          "captionSource": {
+                                            "anyOf": [
+                                              {
+                                                "enum": [
+                                                  "asset",
+                                                  "block",
+                                                ],
+                                                "type": "string",
+                                              },
+                                              {
+                                                "type": "null",
+                                              },
+                                            ],
+                                          },
+                                          "image": {
+                                            "$ref": "#/components/schemas/BlockImage",
+                                          },
+                                        },
+                                        "required": [
+                                          "image",
+                                          "caption",
+                                          "captionSource",
+                                        ],
+                                        "type": "object",
+                                      },
+                                      "type": "array",
+                                    },
+                                    "layout": {
+                                      "enum": [
+                                        "carousel",
+                                        "grid",
+                                      ],
+                                      "type": "string",
+                                    },
+                                    "type": {
+                                      "const": "gallery",
+                                    },
+                                  },
+                                  "required": [
+                                    "type",
+                                    "layout",
+                                    "caption",
+                                    "items",
+                                  ],
+                                  "type": "object",
+                                },
+                                {
+                                  "properties": {
+                                    "caption": {
+                                      "anyOf": [
+                                        {},
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "captionSource": {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "asset",
+                                            "block",
+                                          ],
+                                          "type": "string",
+                                        },
+                                        {
+                                          "type": "null",
+                                        },
+                                      ],
+                                    },
+                                    "content": {},
+                                    "image": {
+                                      "$ref": "#/components/schemas/BlockImage",
+                                    },
+                                    "side": {
+                                      "enum": [
+                                        "start",
+                                        "end",
+                                      ],
+                                      "type": "string",
+                                    },
+                                    "type": {
+                                      "const": "media_text",
+                                    },
+                                  },
+                                  "required": [
+                                    "type",
+                                    "image",
+                                    "side",
+                                    "content",
+                                    "caption",
+                                    "captionSource",
+                                  ],
+                                  "type": "object",
+                                },
+                              ],
+                            },
+                            "type": "array",
+                          },
+                          "title": {
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "title",
+                          "blocks",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "type": {
+                      "const": "accordion",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "items",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "caption": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "captionSource": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "asset",
+                            "block",
+                          ],
+                          "type": "string",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "content": {},
+                    "image": {
+                      "$ref": "#/components/schemas/BlockImage",
+                    },
+                    "side": {
+                      "enum": [
+                        "start",
+                        "end",
+                      ],
+                      "type": "string",
+                    },
+                    "type": {
+                      "const": "media_text",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "image",
+                    "side",
+                    "content",
+                    "caption",
+                    "captionSource",
+                  ],
+                  "type": "object",
+                },
+                {
+                  "properties": {
+                    "caption": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "items": {
+                      "items": {
+                        "properties": {
+                          "caption": {
+                            "anyOf": [
+                              {},
+                              {
+                                "type": "null",
+                              },
+                            ],
+                          },
+                          "captionSource": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "asset",
+                                  "block",
+                                ],
+                                "type": "string",
+                              },
+                              {
+                                "type": "null",
+                              },
+                            ],
+                          },
+                          "image": {
+                            "$ref": "#/components/schemas/BlockImage",
+                          },
+                        },
+                        "required": [
+                          "image",
+                          "caption",
+                          "captionSource",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "layout": {
+                      "enum": [
+                        "carousel",
+                        "grid",
+                      ],
+                      "type": "string",
+                    },
+                    "type": {
+                      "const": "gallery",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "layout",
+                    "caption",
+                    "items",
+                  ],
+                  "type": "object",
+                },
+              ],
+            },
+            "type": "array",
+          },
+          "consortium": {
+            "description": "The national consortium in which the person represents the institution",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string",
+              },
+              "name": {
+                "type": "string",
+              },
+              "slug": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "id",
+              "name",
+              "slug",
+            ],
+            "type": "object",
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string",
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Image",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "name": {
+            "type": "string",
+          },
+          "role": {
+            "enum": [
+              "institutional_representative",
+              "institutional_representative_deputy",
+            ],
+            "type": "string",
+          },
+          "slug": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "image",
+          "biography",
+          "role",
+          "consortium",
+        ],
+        "type": "object",
       },
       "InstitutionSlug": {
         "description": "Institution slug",
