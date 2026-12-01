@@ -185,6 +185,38 @@ async function repointProjectsToOrganisationalUnits(
 		.where(eq(schema.projectsToOrganisationalUnits.unitDocumentId, source));
 }
 
+async function repointProjectsToPersons(
+	tx: Transaction,
+	source: string,
+	target: string,
+): Promise<void> {
+	// Project endpoint (source is a project). `on conflict` drops a row the target already has under
+	// `projects_to_persons_project_role_person_unique`; nothing references the row id, so re-inserting
+	// is safe.
+	await tx.execute(sql`
+		insert into projects_to_persons (project_document_id, person_document_id, role_id, duration)
+		select ${target}, person_document_id, role_id, duration
+		from projects_to_persons
+		where project_document_id = ${source}
+		on conflict do nothing
+	`);
+	await tx
+		.delete(schema.projectsToPersons)
+		.where(eq(schema.projectsToPersons.projectDocumentId, source));
+
+	// Person endpoint (source is a person).
+	await tx.execute(sql`
+		insert into projects_to_persons (project_document_id, person_document_id, role_id, duration)
+		select project_document_id, ${target}, role_id, duration
+		from projects_to_persons
+		where person_document_id = ${source}
+		on conflict do nothing
+	`);
+	await tx
+		.delete(schema.projectsToPersons)
+		.where(eq(schema.projectsToPersons.personDocumentId, source));
+}
+
 async function repointOrganisationalUnitsRelations(
 	tx: Transaction,
 	source: string,
@@ -452,6 +484,7 @@ export async function mergeEntities(
 	await repointEntitiesToEntities(tx, sourceId, targetId);
 	await repointEntitiesToResources(tx, sourceId, targetId);
 	await repointProjectsToOrganisationalUnits(tx, sourceId, targetId);
+	await repointProjectsToPersons(tx, sourceId, targetId);
 	await repointOrganisationalUnitsRelations(tx, sourceId, targetId);
 	await repointArticleContributors(tx, sourceId, targetId);
 	await repointPersonsToOrganisationalUnits(tx, sourceId, targetId);
