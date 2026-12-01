@@ -2,7 +2,11 @@ import { assert } from "@acdh-oeaw/lib";
 import * as schema from "@dariah-eric/database/schema";
 import slugify from "@sindresorhus/slugify";
 
-import { deleteDocumentRelations, getDocumentVersions } from "@/lib/data/entity-lifecycle";
+import {
+	deleteAllDocumentVersions,
+	deleteDocumentRelations,
+	getDocumentVersions,
+} from "@/lib/data/entity-lifecycle";
 import {
 	type AdaptedEntityType,
 	getLifecycleAdapter,
@@ -410,33 +414,7 @@ async function deleteSourceDocument(
 	source: string,
 	type: AdaptedEntityType,
 ): Promise<void> {
-	const adapter = getLifecycleAdapter(type);
-	const { draftId, publishedId } = await getDocumentVersions(tx, source);
-	const versionIds = [draftId, publishedId].filter((id): id is string => id != null);
-
-	for (const versionId of versionIds) {
-		await adapter.wipeSubtype(tx, versionId);
-	}
-
-	for (const versionId of versionIds) {
-		const fieldRows = await tx
-			.select({ id: schema.fields.id })
-			.from(schema.fields)
-			.where(eq(schema.fields.entityVersionId, versionId));
-
-		if (fieldRows.length > 0) {
-			const fieldIds = fieldRows.map((f) => f.id);
-			await tx.delete(schema.contentBlocks).where(inArray(schema.contentBlocks.fieldId, fieldIds));
-			await tx.delete(schema.fields).where(inArray(schema.fields.id, fieldIds));
-		}
-	}
-
-	if (versionIds.length > 0) {
-		// `slugs.entity_version_id` has no ON DELETE CASCADE, so the slug row for each version must go
-		// before the version itself, or the delete below trips a foreign-key violation.
-		await tx.delete(schema.slugs).where(inArray(schema.slugs.entityVersionId, versionIds));
-		await tx.delete(schema.entityVersions).where(inArray(schema.entityVersions.id, versionIds));
-	}
+	await deleteAllDocumentVersions(tx, source, getLifecycleAdapter(type));
 
 	// Safety net: everything was re-pointed above, so this removes nothing, but it guarantees no
 	// stray document-level relation blocks the final delete.
