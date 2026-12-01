@@ -6,7 +6,12 @@ import type { JSONContent } from "@tiptap/core";
 
 import { type ContentBlock, getContentBlocks } from "@/lib/content-blocks";
 import { getEntityTranslations } from "@/lib/entity-translations";
-import { generateImageUrl, toImageAsset } from "@/lib/images";
+import {
+	generateImageUrl,
+	imageAssetColumns,
+	toImageAsset,
+	withResolvedCaption,
+} from "@/lib/images";
 import { resolveLocaleContext } from "@/lib/locales";
 import { resolveDocumentId } from "@/lib/relations";
 import type { Database, Transaction } from "@/middlewares/db";
@@ -389,15 +394,159 @@ function mapInstitutionRow(row: InstitutionRow) {
  * Fields only the detail endpoints return: the rich-text `description` of the resolved version, and
  * every locale the institution is published in.
  */
-async function getInstitutionDetailFields(db: Database | Transaction, versionId: string) {
-	const [fields, translations] = await Promise.all([
+
+const institutionalRepresentativeRoleTypes = [
+	"institutional_representative",
+	"institutional_representative_deputy",
+] as const satisfies ReadonlyArray<(typeof schema.personRoleTypesEnum)[number]>;
+
+async function getInstitutionRepresentatives(
+	db: Database | Transaction,
+	ctx: Awaited<ReturnType<typeof resolvePublishedInstitutionsLookup>>,
+	institutionDocumentId: string,
+) {
+	const roleTypes = sql.join(
+		institutionalRepresentativeRoleTypes.map((type) => sql`${type}`),
+		sql`, `,
+	);
+
+	const result = await db.execute<{
+		person_id: string;
+		person_name: string;
+		person_slug: string;
+		role: (typeof institutionalRepresentativeRoleTypes)[number];
+		consortium_id: string;
+		consortium_name: string;
+		consortium_slug: string;
+	}>(sql`
+		select distinct
+			person.id::text as person_id,
+			person.name as person_name,
+			person.slug as person_slug,
+			rt.type as role,
+			consortium.id::text as consortium_id,
+			consortium.name as consortium_name,
+			consortium.slug as consortium_slug
+		-- The person's current affiliation with this institution.
+		from persons_to_organisational_units a
+		join person_role_types art on art.id = a.role_type_id and art.type = 'is_affiliated_with'
+		-- The institution's current membership in a consortium.
+		join organisational_units_to_units m
+			on m.unit_document_id = a.organisational_unit_document_id
+			and m.duration @> now()
+		join organisational_unit_status ms on ms.id = m.status and ms.status = 'is_member_of'
+		-- The person's current representative role in that consortium.
+		join persons_to_organisational_units r
+			on r.person_document_id = a.person_document_id
+			and r.organisational_unit_document_id = m.related_unit_document_id
+			and r.duration @> now()
+		join person_role_types rt on rt.id = r.role_type_id and rt.type in (${roleTypes})
+		cross join lateral (
+			select v.id, p.name, s.value as slug
+			from entity_versions v
+			join persons p on p.id = v.id
+			join slugs s on s.entity_version_id = v.id
+			where v.entity_id = a.person_document_id
+				and v.status_id = ${ctx.statusId}
+				and v.locale_id in (${ctx.localeId}, ${ctx.defaultLocaleId})
+			order by (v.locale_id = ${ctx.localeId}) desc
+			limit 1
+		) person
+		cross join lateral (
+			select v.id, u.name, s.value as slug
+			from entity_versions v
+			join organisational_units u on u.id = v.id
+			join slugs s on s.entity_version_id = v.id
+			where v.entity_id = m.related_unit_document_id
+				and v.status_id = ${ctx.statusId}
+				and v.locale_id in (${ctx.localeId}, ${ctx.defaultLocaleId})
+			order by (v.locale_id = ${ctx.localeId}) desc
+			limit 1
+		) consortium
+		where a.organisational_unit_document_id = ${institutionDocumentId}::uuid
+			and a.duration @> now()
+			-- Ambiguous: also currently affiliated with another current member of the same consortium.
+			and not exists (
+				select 1
+				from persons_to_organisational_units oa
+				join person_role_types oart on oart.id = oa.role_type_id and oart.type = 'is_affiliated_with'
+				join organisational_units_to_units om
+					on om.unit_document_id = oa.organisational_unit_document_id
+					and om.related_unit_document_id = m.related_unit_document_id
+					and om.duration @> now()
+				join organisational_unit_status oms on oms.id = om.status and oms.status = 'is_member_of'
+				where oa.person_document_id = a.person_document_id
+					and oa.organisational_unit_document_id <> a.organisational_unit_document_id
+					and oa.duration @> now()
+			)
+	`);
+
+	const personIds = [...new Set(result.rows.map((row) => row.person_id))];
+
+	// Portrait and biography live on the person version, so they are loaded per person rather than
+	// joined into the query above (a person can represent the institution in several consortia).
+	const [persons, biographies] = await Promise.all([
+		personIds.length > 0
+			? db.query.persons.findMany({
+					where: { id: { in: personIds } },
+					columns: { id: true, imageCaption: true, imageCaptionMode: true },
+					with: { image: imageAssetColumns },
+				})
+			: [],
+		Promise.all(
+			personIds.map(async (id) => {
+				const fields = (await getContentBlocks(db, id)) as { biography?: Array<ContentBlock> };
+				return [id, fields.biography ?? []] as const;
+			}),
+		),
+	]);
+
+	const images = new Map(
+		persons.map((person) => [
+			person.id,
+			generateImageUrl(withResolvedCaption(person.image, person), imageWidth.avatar),
+		]),
+	);
+	const biographyById = new Map(biographies);
+
+	return result.rows
+		.map((row) => {
+			return {
+				id: row.person_id,
+				name: row.person_name,
+				slug: row.person_slug,
+				image: images.get(row.person_id) ?? null,
+				biography: biographyById.get(row.person_id) ?? [],
+				role: row.role,
+				consortium: { id: row.consortium_id, name: row.consortium_name, slug: row.consortium_slug },
+			};
+		})
+		.toSorted(
+			(a, b) =>
+				// By consortium, then representatives before deputies, then by name.
+				a.consortium.name.localeCompare(b.consortium.name) ||
+				Number(a.role !== "institutional_representative") -
+					Number(b.role !== "institutional_representative") ||
+				a.name.localeCompare(b.name),
+		);
+}
+
+async function getInstitutionDetailFields(
+	db: Database | Transaction,
+	ctx: Awaited<ReturnType<typeof resolvePublishedInstitutionsLookup>>,
+	versionId: string,
+) {
+	const documentId = await resolveDocumentId(db, versionId);
+	const [fields, translations, representatives] = await Promise.all([
 		getContentBlocks(db, versionId),
-		resolveDocumentId(db, versionId).then((documentId) => getEntityTranslations(db, documentId)),
+		getEntityTranslations(db, documentId),
+		getInstitutionRepresentatives(db, ctx, documentId),
 	]);
 
 	return {
 		description: (fields as { description?: Array<ContentBlock> }).description ?? [],
 		translations,
+		representatives,
 	};
 }
 
@@ -455,7 +604,7 @@ export async function getInstitutionById(
 		return null;
 	}
 
-	return { ...mapInstitutionRow(row), ...(await getInstitutionDetailFields(db, row.id)) };
+	return { ...mapInstitutionRow(row), ...(await getInstitutionDetailFields(db, ctx, row.id)) };
 }
 
 interface GetInstitutionSlugsParams {
@@ -564,5 +713,5 @@ export async function getInstitutionBySlug(
 		return null;
 	}
 
-	return { ...mapInstitutionRow(row), ...(await getInstitutionDetailFields(db, row.id)) };
+	return { ...mapInstitutionRow(row), ...(await getInstitutionDetailFields(db, ctx, row.id)) };
 }

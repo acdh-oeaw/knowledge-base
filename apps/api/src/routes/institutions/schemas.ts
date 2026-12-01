@@ -49,13 +49,37 @@ export const InstitutionSchema = v.pipe(
 
 export type Institution = v.InferOutput<typeof InstitutionSchema>;
 
+const InstitutionRepresentativeSchema = v.pipe(
+	v.object({
+		...v.pick(schema.PersonSelectSchema, ["id", "name"]).entries,
+		slug: v.string(),
+		image: v.nullable(ImageSchema),
+		biography: v.array(ContentBlockSchema),
+		role: v.picklist(["institutional_representative", "institutional_representative_deputy"]),
+		consortium: v.pipe(
+			v.object({
+				...v.pick(schema.OrganisationalUnitSelectSchema, ["id", "name"]).entries,
+				slug: v.string(),
+			}),
+			v.description("The national consortium in which the person represents the institution"),
+		),
+	}),
+	v.description(
+		"Person representing the institution in a national consortium, derived from the person's affiliation with the institution",
+	),
+	v.metadata({ ref: "InstitutionRepresentative" }),
+);
+
 export const InstitutionDetailSchema = v.pipe(
 	v.object({
 		...InstitutionSchema.entries,
 		description: v.optional(v.array(ContentBlockSchema), []),
 		translations: v.array(EntityTranslationSchema),
+		representatives: v.array(InstitutionRepresentativeSchema),
 	}),
-	v.description("Institution, with its description and the locales it is published in"),
+	v.description(
+		"Institution, with its description, its representatives in national consortia and the locales it is published in",
+	),
 	v.metadata({ ref: "InstitutionDetail" }),
 );
 
