@@ -21017,6 +21017,10 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
             "description": "BCP 47-style locale code (e.g. "de" or "de-AT"), matching the \`?locale=\` query param this api accepts elsewhere and the locale segment already present in \`href\`",
             "type": "string",
           },
+          "title": {
+            "description": "Title of the page in this locale - for projects and institutions, their name. When several documents share the url, that of the most recently published.",
+            "type": "string",
+          },
           "type": {
             "description": "Entity type this url was derived from",
             "enum": [
@@ -21033,6 +21037,7 @@ exports[`openapi > GET /docs/openapi.json > should match the api contract snapsh
           "href",
           "locale",
           "type",
+          "title",
           "lastModified",
           "alternates",
         ],
