@@ -7,7 +7,7 @@ import { formatLocaleCode } from "@/lib/locales";
 import { getConsortiumMemberDocumentIds, getWebsiteHref } from "@/lib/website-routes";
 import type { Database, Transaction } from "@/middlewares/db";
 import type { SitemapEntityType } from "@/routes/sitemap/schemas";
-import { and, eq, inArray } from "@/services/db/sql";
+import { and, eq, inArray, sql } from "@/services/db/sql";
 
 /**
  * Sitemap types that live in their own subtype table and are found generically via the entity type,
@@ -31,6 +31,8 @@ interface SitemapSource {
 	type: SitemapEntityType;
 	slug: string;
 	locale: string;
+	/** The title of the locale version - for projects and institutions, their name. */
+	title: string;
 	lastModified: Date;
 }
 
@@ -43,7 +45,7 @@ interface SitemapSource {
  * as hreflang requires each url to reference itself and all of its siblings. Resolved per locale
  * version, since each version carries its own slug.
  *
- * Deliberately unpaginated: the payload is one href and one timestamp per public document per
+ * Deliberately unpaginated: the payload is one href, title and timestamp per public document per
  * locale (a few thousand today, far below the 50.000-url sitemap limit), and a sitemap that arrives
  * in pages is a sitemap the consumer can assemble incorrectly.
  */
@@ -56,8 +58,8 @@ export async function getSitemap(db: Database | Transaction) {
 	/**
 	 * Keyed by the locale-prefixed href, not by document: several documents can share a url — the
 	 * pages backing a listing page all resolve to it — and such a url is only as old as its newest
-	 * document. Two different locales of the same document never collide here, since each carries its
-	 * own locale segment.
+	 * document, whose title it takes. Two different locales of the same document never collide here,
+	 * since each carries its own locale segment.
 	 */
 	const entries = new Map<string, SitemapSource & { href: string }>();
 	let unresolved = 0;
@@ -109,6 +111,7 @@ export async function getSitemap(db: Database | Transaction) {
 			parents.set(href, href);
 		} else if (source.lastModified > entry.lastModified) {
 			entry.lastModified = source.lastModified;
+			entry.title = source.title;
 		}
 
 		link(href, hrefByEntityId.get(source.entityId));
@@ -137,6 +140,7 @@ export async function getSitemap(db: Database | Transaction) {
 				href: entry.href,
 				locale: entry.locale,
 				type: entry.type,
+				title: entry.title,
 				lastModified: entry.lastModified.toISOString(),
 				alternates: Array.from(alternatesByRoot.get(find(entry.href)) ?? [], ([locale, href]) => {
 					return { locale, href };
@@ -170,6 +174,10 @@ async function getPublishedDocuments(db: Database | Transaction): Promise<Array<
 			slug: schema.slugs.value,
 			languageCode: schema.locales.languageCode,
 			regionCode: schema.locales.regionCode,
+			/** Each version has a row in exactly one subtype table, the one of its entity type. */
+			title: sql<
+				string | null
+			>`coalesce(${schema.events.title}, ${schema.news.title}, ${schema.pages.title}, ${schema.projects.name})`,
 			lastModified: schema.entityVersions.updatedAt,
 		})
 		.from(schema.entityVersions)
@@ -177,6 +185,10 @@ async function getPublishedDocuments(db: Database | Transaction): Promise<Array<
 		.innerJoin(schema.entityTypes, eq(schema.entityTypes.id, schema.entities.typeId))
 		.innerJoin(schema.slugs, eq(schema.slugs.entityVersionId, schema.entityVersions.id))
 		.innerJoin(schema.locales, eq(schema.locales.id, schema.entityVersions.localeId))
+		.leftJoin(schema.events, eq(schema.events.id, schema.entityVersions.id))
+		.leftJoin(schema.news, eq(schema.news.id, schema.entityVersions.id))
+		.leftJoin(schema.pages, eq(schema.pages.id, schema.entityVersions.id))
+		.leftJoin(schema.projects, eq(schema.projects.id, schema.entityVersions.id))
 		.where(
 			and(
 				inArray(schema.entityTypes.type, documentEntityTypes),
@@ -185,7 +197,8 @@ async function getPublishedDocuments(db: Database | Transaction): Promise<Array<
 		);
 
 	return rows.flatMap((row) => {
-		if (!isDocumentEntityType(row.type)) {
+		/** A version without its subtype row is incomplete, and has no page to show. */
+		if (!isDocumentEntityType(row.type) || row.title == null) {
 			return [];
 		}
 
@@ -195,6 +208,7 @@ async function getPublishedDocuments(db: Database | Transaction): Promise<Array<
 				type: row.type,
 				slug: row.slug,
 				locale: formatLocaleCode(row),
+				title: row.title,
 				lastModified: row.lastModified,
 			},
 		];
@@ -220,6 +234,7 @@ async function getPublishedConsortiumMembers(
 			slug: schema.slugs.value,
 			languageCode: schema.locales.languageCode,
 			regionCode: schema.locales.regionCode,
+			title: schema.organisationalUnits.name,
 			lastModified: schema.entityVersions.updatedAt,
 		})
 		.from(schema.organisationalUnits)
@@ -248,6 +263,7 @@ async function getPublishedConsortiumMembers(
 			type: "institution" as const,
 			slug: row.slug,
 			locale: formatLocaleCode(row),
+			title: row.title,
 			lastModified: row.lastModified,
 		};
 	});
