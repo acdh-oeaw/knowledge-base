@@ -34,6 +34,12 @@ export const SitemapEntrySchema = v.pipe(
 			v.picklist(sitemapEntityTypesEnum),
 			v.description("Entity type this url was derived from"),
 		),
+		title: v.pipe(
+			v.string(),
+			v.description(
+				"Title of the page in this locale - for projects and institutions, their name. When several documents share the url, that of the most recently published.",
+			),
+		),
 		lastModified: v.pipe(
 			v.string(),
 			v.isoTimestamp(),

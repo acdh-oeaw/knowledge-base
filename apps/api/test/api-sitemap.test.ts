@@ -17,6 +17,8 @@ interface SeedParams {
 	updatedAt?: Date;
 	/** Locale of the version; defaults to the default locale. */
 	localeId?: string;
+	/** Title, or name, of the version; defaults to a random one. */
+	title?: string;
 }
 
 async function seedDocument(
@@ -64,7 +66,7 @@ async function seedNewsItem(db: Database, slug: string, params: SeedParams = {})
 
 	await db.insert(schema.news).values({
 		id: versionId,
-		title: f.lorem.sentence(),
+		title: params.title ?? f.lorem.sentence(),
 		summary: f.lorem.paragraph(),
 		publicationDate: f.date.past(),
 		imageId: assetId,
@@ -76,7 +78,7 @@ async function seedPage(db: Database, slug: string, params: SeedParams = {}) {
 
 	await db.insert(schema.pages).values({
 		id: versionId,
-		title: f.lorem.sentence(),
+		title: params.title ?? f.lorem.sentence(),
 		summary: f.lorem.paragraph(),
 		publicationDate: f.date.past(),
 	});
@@ -99,7 +101,7 @@ async function seedOrganisationalUnit(
 
 	await db.insert(schema.organisationalUnits).values({
 		id: versionId,
-		name: f.lorem.words(),
+		name: params.title ?? f.lorem.words(),
 		typeId: unitType.id,
 	});
 
@@ -171,10 +173,12 @@ describe("sitemap", () => {
 
 				const slug = `news-item-${uuidv7()}`;
 				const updatedAt = new Date("2030-01-02T03:04:05.000Z");
-				await seedNewsItem(db, slug, { updatedAt });
+				const title = f.lorem.sentence();
+				await seedNewsItem(db, slug, { updatedAt, title });
 
 				const memberSlug = `institution-${uuidv7()}`;
-				await seedConsortiumMember(db, memberSlug);
+				const memberName = f.lorem.words();
+				await seedConsortiumMember(db, memberSlug, { title: memberName });
 
 				const response = await client.sitemap.$get();
 
@@ -188,6 +192,7 @@ describe("sitemap", () => {
 							href: `/${localeCode}/news/${slug}`,
 							locale: localeCode,
 							type: "news",
+							title,
 							lastModified: updatedAt.toISOString(),
 							alternates: [{ locale: localeCode, href: `/${localeCode}/news/${slug}` }],
 						},
@@ -195,6 +200,7 @@ describe("sitemap", () => {
 							href: `/${localeCode}/consortium/${memberSlug}`,
 							locale: localeCode,
 							type: "institution",
+							title: memberName,
 						}),
 					]),
 				);
@@ -210,7 +216,16 @@ describe("sitemap", () => {
 				const otherLocale = await insertTestLocale(db);
 
 				const slug = `news-item-${uuidv7()}`;
-				const { entityId } = await seedDocument(db, "news", slug);
+				const title = f.lorem.sentence();
+				const translatedTitle = f.lorem.sentence();
+				const { entityId, versionId, assetId } = await seedDocument(db, "news", slug);
+				await db.insert(schema.news).values({
+					id: versionId,
+					title,
+					summary: f.lorem.paragraph(),
+					publicationDate: f.date.past(),
+					imageId: assetId,
+				});
 				const [status, newsType] = await Promise.all([
 					db.query.entityStatus.findFirst({ columns: { id: true }, where: { type: "published" } }),
 					db.query.entityTypes.findFirst({ columns: { id: true }, where: { type: "news" } }),
@@ -237,10 +252,10 @@ describe("sitemap", () => {
 				});
 				await db.insert(schema.news).values({
 					id: translatedVersionId,
-					title: f.lorem.sentence(),
+					title: translatedTitle,
 					summary: f.lorem.paragraph(),
 					publicationDate: f.date.past(),
-					imageId: (await db.query.assets.findFirst({ columns: { id: true } }))!.id,
+					imageId: assetId,
 				});
 
 				const response = await client.sitemap.$get();
@@ -249,17 +264,25 @@ describe("sitemap", () => {
 
 				const data = await response.json();
 
-				/** Both entries reference each other and themselves, each with its own locale's slug. */
+				/**
+				 * Both entries reference each other and themselves, each with its own locale's slug and
+				 * title.
+				 */
 				const alternates = [
 					{ locale: defaultLocaleCode, href: `/${defaultLocaleCode}/news/${slug}` },
 					{ locale: "zz", href: `/zz/news/${translatedSlug}` },
 				].toSorted((a, z) => (a.locale < z.locale ? -1 : a.locale > z.locale ? 1 : 0));
 
 				expect(findEntry(data.data, `/${defaultLocaleCode}/news/${slug}`)).toEqual([
-					expect.objectContaining({ locale: defaultLocaleCode, type: "news", alternates }),
+					expect.objectContaining({ locale: defaultLocaleCode, type: "news", title, alternates }),
 				]);
 				expect(findEntry(data.data, `/zz/news/${translatedSlug}`)).toEqual([
-					expect.objectContaining({ locale: "zz", type: "news", alternates }),
+					expect.objectContaining({
+						locale: "zz",
+						type: "news",
+						title: translatedTitle,
+						alternates,
+					}),
 				]);
 			});
 		});
@@ -291,8 +314,9 @@ describe("sitemap", () => {
 				const older = new Date("2030-01-01T00:00:00.000Z");
 				const newer = new Date("2031-01-01T00:00:00.000Z");
 
+				const newerTitle = f.lorem.sentence();
 				await seedPage(db, "projects", { updatedAt: older });
-				await seedPage(db, "projekte", { updatedAt: newer });
+				await seedPage(db, "projekte", { updatedAt: newer, title: newerTitle });
 
 				const response = await client.sitemap.$get();
 
@@ -306,7 +330,9 @@ describe("sitemap", () => {
 						href: `/${localeCode}/projects`,
 						locale: localeCode,
 						type: "pages",
-						/** ... which is only as old as its newest document. */
+						/** ... which takes the title of its newest document ... */
+						title: newerTitle,
+						/** ... and is only as old as it. */
 						lastModified: newer.toISOString(),
 						/** Other published documents may add further locales, so only require this one. */
 						// oxlint-disable-next-line typescript/no-unsafe-assignment
