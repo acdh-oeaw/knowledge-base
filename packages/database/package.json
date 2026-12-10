@@ -16,6 +16,7 @@
 		"./placeholder-values": "./dist/placeholder-values.mjs",
 		"./placeholder-values-service": "./dist/placeholder-values-service.mjs",
 		"./client": "./dist/client.mjs",
+		"./code-block-languages": "./dist/code-block-languages.mjs",
 		"./content-block-cleanup-service": "./dist/content-block-cleanup-service.mjs",
 		"./social-media-cleanup-service": "./dist/social-media-cleanup-service.mjs",
 		"./errors": "./dist/errors.mjs",

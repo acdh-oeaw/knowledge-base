@@ -1,3 +1,7 @@
+import {
+	type CodeBlockLanguage,
+	codeBlockLanguageIds,
+} from "@dariah-eric/database/code-block-languages";
 import { CodeBlock } from "@tiptap/extension-code-block";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -16,51 +20,48 @@ import type { HighlighterCore, LanguageInput } from "shiki/core";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/lib/menu";
 
 /**
- * The languages an author can mark a code block as, in the order the picker lists them.
- *
- * The `id` is what is stored in `attrs.language`, and so what the website receives: it names the
- * language, not a grammar. Both the editor and the website highlight with Shiki; XQuery has no
- * Shiki grammar, so it shows unhighlighted, but the label is still worth storing.
- *
- * A block with no language (`null`) is plain text, which is also what a language outside this list
- * becomes: see {@link normalizeCodeBlockLanguage}.
+ * How the editor presents each stored language: the picker's label, and the other names it
+ * recognises for it. A `Record`, so adding a language to the stored list fails the build until it
+ * is given a label here.
  */
-export const codeBlockLanguages = [
-	{ id: "bash", label: "Shell", aliases: ["sh", "shell", "zsh", "console"] },
-	{ id: "css", label: "CSS", aliases: [] },
-	{ id: "html", label: "HTML", aliases: ["htm"] },
-	{ id: "javascript", label: "JavaScript", aliases: ["js", "jsx", "mjs", "cjs"] },
-	{ id: "json", label: "JSON", aliases: ["jsonc", "json5"] },
-	{ id: "latex", label: "LaTeX", aliases: ["tex"] },
-	{ id: "markdown", label: "Markdown", aliases: ["md"] },
-	{ id: "python", label: "Python", aliases: ["py"] },
-	{ id: "r", label: "R", aliases: [] },
-	{ id: "sparql", label: "SPARQL", aliases: ["rq"] },
-	{ id: "sql", label: "SQL", aliases: ["postgresql", "postgres", "mysql", "sqlite"] },
-	{ id: "turtle", label: "Turtle", aliases: ["ttl"] },
-	{
-		id: "typescript",
-		label: "TypeScript",
-		aliases: ["ts", "tsx", "mts", "cts", "typescriptreact"],
-	},
-	{ id: "xml", label: "XML / TEI", aliases: ["tei", "xsl", "xslt", "svg"] },
-	{ id: "xquery", label: "XQuery", aliases: ["xq", "xql"] },
-	{ id: "yaml", label: "YAML", aliases: ["yml"] },
-] as const;
+const codeBlockLanguageNames: Record<
+	CodeBlockLanguage,
+	{ label: string; aliases: ReadonlyArray<string> }
+> = {
+	bash: { label: "Shell", aliases: ["sh", "shell", "zsh", "console"] },
+	css: { label: "CSS", aliases: [] },
+	html: { label: "HTML", aliases: ["htm"] },
+	javascript: { label: "JavaScript", aliases: ["js", "jsx", "mjs", "cjs"] },
+	json: { label: "JSON", aliases: ["jsonc", "json5"] },
+	latex: { label: "LaTeX", aliases: ["tex"] },
+	markdown: { label: "Markdown", aliases: ["md"] },
+	python: { label: "Python", aliases: ["py"] },
+	r: { label: "R", aliases: [] },
+	sparql: { label: "SPARQL", aliases: ["rq"] },
+	sql: { label: "SQL", aliases: ["postgresql", "postgres", "mysql", "sqlite"] },
+	turtle: { label: "Turtle", aliases: ["ttl"] },
+	typescript: { label: "TypeScript", aliases: ["ts", "tsx", "mts", "cts", "typescriptreact"] },
+	xml: { label: "XML / TEI", aliases: ["tei", "xsl", "xslt", "svg"] },
+	xquery: { label: "XQuery", aliases: ["xq", "xql"] },
+	yaml: { label: "YAML", aliases: ["yml"] },
+};
 
-export type CodeBlockLanguage = (typeof codeBlockLanguages)[number]["id"];
+/** The picker's options, in the stored list's order. */
+export const codeBlockLanguages = codeBlockLanguageIds.map((id) => {
+	return { id, label: codeBlockLanguageNames[id].label };
+});
 
 const languageByName = new Map<string, CodeBlockLanguage>(
-	codeBlockLanguages.flatMap((language) => [
-		[language.id, language.id],
-		...language.aliases.map((alias) => [alias, language.id] as const),
+	codeBlockLanguageIds.flatMap((id) => [
+		[id, id],
+		...codeBlockLanguageNames[id].aliases.map((alias) => [alias, id] as const),
 	]),
 );
 
 /**
  * Maps whatever names a code block's language — a fence info string (` ```py `), a pasted
- * `class="language-js"`, VS Code's mode name — to one of {@link codeBlockLanguages}, or `null`
- * (plain text) for anything else, so the stored value is always one the website knows.
+ * `class="language-js"`, VS Code's mode name — to one of the stored language ids, or `null` (plain
+ * text) for anything else, so the editor never stores a value a renderer does not know.
  */
 export function normalizeCodeBlockLanguage(value: unknown): CodeBlockLanguage | null {
 	if (typeof value !== "string") {
@@ -70,13 +71,14 @@ export function normalizeCodeBlockLanguage(value: unknown): CodeBlockLanguage | 
 	return languageByName.get(value.trim().toLowerCase()) ?? null;
 }
 
-export function getCodeBlockLanguageLabel(language: CodeBlockLanguage | null): string {
-	return codeBlockLanguages.find((entry) => entry.id === language)?.label ?? "Plain text";
+function getCodeBlockLanguageLabel(language: CodeBlockLanguage | null): string {
+	return language != null ? codeBlockLanguageNames[language].label : "Plain text";
 }
 
 /**
  * The Shiki grammar for each language, loaded the first time a block uses it so the editor only
- * fetches what a document needs. A language missing here (XQuery) is shown as plain text.
+ * fetches what a document needs. A language missing here (XQuery has no Shiki grammar) is shown as
+ * plain text.
  */
 const shikiGrammars: Partial<
 	Record<CodeBlockLanguage, { name: string; load: () => LanguageInput }>
