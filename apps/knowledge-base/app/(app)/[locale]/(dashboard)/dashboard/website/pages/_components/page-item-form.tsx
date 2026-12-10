@@ -175,6 +175,7 @@ export function PageItemForm(props: Readonly<PageItemFormProps>): ReactNode {
 					</Checkbox>
 					<ContentBlocks
 						hasCodeBlocks={true}
+						hasDiagrams={true}
 						initialAssets={initialAssets}
 						items={contentBlocks ?? []}
 					/>

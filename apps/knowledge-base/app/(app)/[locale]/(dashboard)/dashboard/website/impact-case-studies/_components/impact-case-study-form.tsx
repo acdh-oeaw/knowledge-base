@@ -190,6 +190,7 @@ export function ImpactCaseStudyForm(props: Readonly<ImpactCaseStudyFormProps>): 
 					<ContentBlocks
 						hasFootnotes={true}
 						hasCodeBlocks={true}
+						hasDiagrams={true}
 						initialAssets={initialAssets}
 						items={contentBlocks ?? []}
 					/>

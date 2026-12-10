@@ -193,6 +193,7 @@ export function SpotlightArticleForm(props: Readonly<SpotlightArticleFormProps>)
 					<ContentBlocks
 						hasFootnotes={true}
 						hasCodeBlocks={true}
+						hasDiagrams={true}
 						initialAssets={initialAssets}
 						items={contentBlocks ?? []}
 					/>

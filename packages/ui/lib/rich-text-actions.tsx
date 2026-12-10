@@ -24,10 +24,12 @@ import {
 	TableIcon,
 	TextInitialIcon,
 	VideoIcon,
+	WorkflowIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentType, useMemo } from "react";
 
+import { diagramNodeType, diagramStarterSource } from "@/lib/rich-text-diagram-node";
 import { canInsertBlock } from "@/lib/rich-text-slash-menu";
 
 /**
@@ -48,6 +50,7 @@ export type RichTextInsertableBlock =
 	| "buttonLink"
 	| "callout"
 	| "codeBlock"
+	| "diagram"
 	| "embed"
 	| "footnote"
 	| "gallery"
@@ -374,6 +377,30 @@ export function useRichTextActions({
 						.chain()
 						.focus()
 						.insertContent({ type: "embedBlock", attrs: { url: null, title: null, caption: null } })
+						.run();
+				},
+			});
+		}
+
+		if (blocks.includes("diagram")) {
+			actions.push({
+				id: "diagram",
+				group: "insert",
+				label: t("Diagram"),
+				keywords: ["graph", "graphviz", "dot", "chart", "flowchart", "uml", "network"],
+				icon: WorkflowIcon,
+				isAvailable() {
+					return canInsertBlock(editor, diagramNodeType);
+				},
+				run() {
+					editor
+						.chain()
+						.focus()
+						.insertContent({
+							type: diagramNodeType,
+							// No alt text yet, which is what opens the node's panel on insert.
+							attrs: { syntax: "graphviz", source: diagramStarterSource, alt: null, caption: null },
+						})
 						.run();
 				},
 			});

@@ -399,6 +399,64 @@ export const WithCodeBlocks: Story = {
 	},
 };
 
+const diagramContent: JSONContent = {
+	type: "doc",
+	content: [
+		{ type: "paragraph", content: [{ type: "text", text: "How a record moves through review:" }] },
+		{
+			type: "diagram",
+			attrs: {
+				syntax: "graphviz",
+				source:
+					'digraph {\n  rankdir=LR\n  node [shape=box]\n  draft -> review -> published\n  review -> draft [label="changes", color="#c2410c"]\n  published [URL="javascript:alert(1)"]\n}',
+				alt: "A record goes from draft to review to published, or back to draft with changes.",
+				caption: {
+					type: "doc",
+					content: [{ type: "paragraph", content: [{ type: "text", text: "The review cycle." }] }],
+				},
+			},
+		},
+	],
+};
+
+/**
+ * A diagram is stored as Graphviz source and drawn in the browser; double-click it, or use the
+ * pencil, to edit the source with a live preview. Links in the source are stripped, and black is
+ * drawn in the current text colour so the diagram reads in both colour schemes.
+ */
+export const WithDiagrams: Story = {
+	args: {
+		content: diagramContent,
+		blocks: ["diagram"],
+	},
+	render(props) {
+		return (
+			<div className="inline-160">
+				<RichTextEditor {...props} />
+			</div>
+		);
+	},
+	async play({ canvasElement }) {
+		const canvas = within(canvasElement);
+		const drawing = canvas.getByRole("img", { name: /^A record goes from draft/ });
+
+		// Graphviz loads on first use, so the drawing arrives a moment after the block.
+		await waitFor(
+			async () => {
+				await expect(drawing.querySelector("svg")).not.toBeNull();
+			},
+			{ timeout: 10_000 },
+		);
+
+		const svg = drawing.querySelector("svg")!;
+		await expect(svg.querySelector("a")).toBeNull();
+		await expect(svg.querySelector("[href], [*|href]")).toBeNull();
+		await expect(svg.querySelector('[stroke="black"], [fill="black"]')).toBeNull();
+		await expect(svg.querySelector('[stroke="#c2410c"]')).not.toBeNull();
+		await expect(canvas.getByText("The review cycle.")).toBeVisible();
+	},
+};
+
 /**
  * A quote with attribution: the quoted text is typed in place, and the byline — authors in order,
  * and a description of who they are — is set from the quote's panel. A host that supplies a person

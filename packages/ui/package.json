@@ -113,6 +113,7 @@
 		"@acdh-oeaw/lib": "catalog:",
 		"@acdh-oeaw/style-variants": "catalog:",
 		"@dariah-eric/database": "workspace:^",
+		"@dariah-eric/diagrams": "workspace:^",
 		"@heroicons/react": "catalog:",
 		"@internationalized/date": "catalog:",
 		"@react-aria/utils": "catalog:",
