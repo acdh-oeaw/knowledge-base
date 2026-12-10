@@ -168,7 +168,11 @@ export function NewsItemForm(props: Readonly<NewsItemFormProps>): ReactNode {
 				) : null}
 
 				<FormSection description={t("Add the content.")} title={t("Content")} variant="stacked">
-					<ContentBlocks initialAssets={initialAssets} items={contentBlocks ?? []} />
+					<ContentBlocks
+						hasCodeBlocks={true}
+						initialAssets={initialAssets}
+						items={contentBlocks ?? []}
+					/>
 				</FormSection>
 
 				{newsItem != null ? (

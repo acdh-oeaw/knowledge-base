@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { JSONContent } from "@tiptap/core";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { RichTextEditor, RichTextRenderer } from "./rich-text-editor";
 
@@ -314,6 +314,88 @@ export const WithFootnotes: Story = {
 				<RichTextEditor {...props} />
 			</div>
 		);
+	},
+};
+
+const codeBlockContent: JSONContent = {
+	type: "doc",
+	content: [
+		{ type: "paragraph", content: [{ type: "text", text: "Query the triple store:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: "python" },
+			content: [
+				{
+					type: "text",
+					text: 'from SPARQLWrapper import SPARQLWrapper, JSON\n\n# Ask for the first ten labels.\nsparql = SPARQLWrapper("https://example.org/sparql")\nsparql.setReturnFormat(JSON)\nprint(sparql.query().convert()["results"]["bindings"][:10])',
+				},
+			],
+		},
+		{ type: "paragraph", content: [{ type: "text", text: "The query itself:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: "sparql" },
+			content: [
+				{
+					type: "text",
+					text: 'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?item ?label WHERE {\n  ?item rdfs:label ?label .\n  FILTER(lang(?label) = "en")\n}\nLIMIT 10',
+				},
+			],
+		},
+		{ type: "paragraph", content: [{ type: "text", text: "A TEI header:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: "xml" },
+			content: [
+				{
+					type: "text",
+					text: '<teiHeader>\n  <fileDesc>\n    <titleStmt><title type="main">Letters</title></titleStmt>\n  </fileDesc>\n</teiHeader>',
+				},
+			],
+		},
+		{ type: "paragraph", content: [{ type: "text", text: "Plain text stays uncoloured:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: null },
+			content: [{ type: "text", text: "Not code, just preformatted text." }],
+		},
+	],
+};
+
+/**
+ * Code blocks carry a language, picked from the label in the block's corner; the highlighting
+ * (Shiki, loaded on first use) is never stored. Typing ` ```py ` and a space also makes one, with
+ * the language normalised to `python`.
+ */
+export const WithCodeBlocks: Story = {
+	args: {
+		content: codeBlockContent,
+		blocks: ["codeBlock"],
+	},
+	render(props) {
+		return (
+			<div className="inline-160">
+				<RichTextEditor {...props} />
+			</div>
+		);
+	},
+	async play({ canvasElement }) {
+		const canvas = within(canvasElement);
+
+		await expect(await canvas.findByRole("group", { name: "Code block: Python" })).toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Code block: XML / TEI" })).toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Code block: Plain text" })).toBeVisible();
+		// Shiki and each grammar load on first use, so the tokens arrive a moment after the text.
+		for (const language of ["python", "sparql", "xml"]) {
+			await waitFor(
+				async () => {
+					await expect(
+						canvasElement.querySelector(`.language-${language} span.shiki`),
+					).not.toBeNull();
+				},
+				{ timeout: 5000 },
+			);
+		}
 	},
 };
 

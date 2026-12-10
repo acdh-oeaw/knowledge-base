@@ -269,6 +269,11 @@ msgstr "Divider"
 
 #: lib/rich-text-actions.tsx
 msgctxt "ui"
+msgid "8typ4g"
+msgstr "Code block"
+
+#: lib/rich-text-actions.tsx
+msgctxt "ui"
 msgid "-0zv6g"
 msgstr "Image"
 

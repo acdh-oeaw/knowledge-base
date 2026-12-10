@@ -189,6 +189,7 @@ export function ImpactCaseStudyForm(props: Readonly<ImpactCaseStudyFormProps>): 
 					    articles carry the same apparatus. */}
 					<ContentBlocks
 						hasFootnotes={true}
+						hasCodeBlocks={true}
 						initialAssets={initialAssets}
 						items={contentBlocks ?? []}
 					/>

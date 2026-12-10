@@ -192,6 +192,7 @@ export function SpotlightArticleForm(props: Readonly<SpotlightArticleFormProps>)
 					    citation apparatus as an impact case study. */}
 					<ContentBlocks
 						hasFootnotes={true}
+						hasCodeBlocks={true}
 						initialAssets={initialAssets}
 						items={contentBlocks ?? []}
 					/>

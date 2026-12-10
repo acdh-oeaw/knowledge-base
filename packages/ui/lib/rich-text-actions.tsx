@@ -19,6 +19,7 @@ import {
 	PilcrowIcon,
 	QuoteIcon,
 	SeparatorHorizontalIcon,
+	SquareCodeIcon,
 	SuperscriptIcon,
 	TableIcon,
 	TextInitialIcon,
@@ -46,6 +47,7 @@ export type RichTextInsertableBlock =
 	| "accordion"
 	| "buttonLink"
 	| "callout"
+	| "codeBlock"
 	| "embed"
 	| "footnote"
 	| "gallery"
@@ -101,6 +103,7 @@ export interface RichTextActiveState {
 	isBulletList: boolean | undefined;
 	isOrderedList: boolean | undefined;
 	isBlockquote: boolean | undefined;
+	isCodeBlock: boolean | undefined;
 	isLink: boolean | undefined;
 	isInTable: boolean | undefined;
 	linkHref: string | undefined;
@@ -122,6 +125,7 @@ export function selectRichTextActiveState(ctx: { editor: Editor | null }): RichT
 		isBulletList: ctx.editor?.isActive("bulletList"),
 		isOrderedList: ctx.editor?.isActive("orderedList"),
 		isBlockquote: ctx.editor?.isActive("blockquote"),
+		isCodeBlock: ctx.editor?.isActive("codeBlock"),
 		isLink: ctx.editor?.isActive("link"),
 		isInTable: ctx.editor?.isActive("table"),
 		linkHref: ctx.editor?.getAttributes("link").href as string | undefined,
@@ -321,6 +325,25 @@ export function useRichTextActions({
 				},
 			},
 		];
+
+		/**
+		 * Optional, unlike the divider, even though the starter kit has always put the node in every
+		 * document: only the entities that publish technical content offer it. A code block that
+		 * arrives anyway (the ` ``` ` input rule, a paste) still works everywhere.
+		 */
+		if (blocks.includes("codeBlock")) {
+			actions.push({
+				id: "code-block",
+				group: "block",
+				label: t("Code block"),
+				keywords: ["code", "pre", "snippet", "source", "listing", "```"],
+				icon: SquareCodeIcon,
+				isActive: activeState?.isCodeBlock,
+				run() {
+					editor.chain().focus().toggleCodeBlock().run();
+				},
+			});
+		}
 
 		if (onPickImage != null) {
 			actions.push({

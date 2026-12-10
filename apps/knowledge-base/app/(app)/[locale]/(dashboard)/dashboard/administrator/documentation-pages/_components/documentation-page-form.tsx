@@ -60,7 +60,7 @@ export function DocumentationPageForm(props: Readonly<DocumentationPageFormProps
 				<Separator className="my-6" />
 
 				<FormSection description={t("Add the content.")} title={t("Content")} variant="stacked">
-					<ContentBlocks items={contentBlocks ?? []} />
+					<ContentBlocks hasCodeBlocks={true} items={contentBlocks ?? []} />
 				</FormSection>
 
 				{documentationPage != null ? (

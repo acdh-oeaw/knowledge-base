@@ -55,9 +55,10 @@ export const RichTextContentBlockSchema = v.object({
 	content: v.pipe(
 		v.any(),
 		// Every other node maps onto one element, so it needs no explanation here. A footnote does not:
-		// rendering it takes assembling something the payload does not spell out.
+		// rendering it takes assembling something the payload does not spell out. A code block's
+		// language is listed because it is a closed vocabulary the renderer has to map to a grammar.
 		v.description(
-			'Richtext as Tiptap JSON. The inline `footnote` node is a marker carrying its own note in `attrs.content` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item\'s content blocks and lists the notes, in that order, at the end of the item. The block `quoteBlock` node is a quotation (its content: paragraphs) with a byline in its attributes: `attrs.authors`, in order, each either `{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }` or `{ kind: "text", name, image: Image | null }`, images at avatar width, and `attrs.description`, richtext of the caption shape saying who they are (may be null).',
+			'Richtext as Tiptap JSON. The inline `footnote` node is a marker carrying its own note in `attrs.content` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item\'s content blocks and lists the notes, in that order, at the end of the item. The block `quoteBlock` node is a quotation (its content: paragraphs) with a byline in its attributes: `attrs.authors`, in order, each either `{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }` or `{ kind: "text", name, image: Image | null }`, images at avatar width, and `attrs.description`, richtext of the caption shape saying who they are (may be null). The block `codeBlock` node holds plain text (no marks) and `attrs.language`: one of `bash`, `css`, `html`, `javascript`, `json`, `latex`, `markdown`, `python`, `r`, `sparql`, `sql`, `turtle`, `typescript`, `xml`, `xquery`, `yaml`, or null for plain text; a renderer highlights it itself, and treats a language it does not know as plain text.',
 		),
 	),
 });
