@@ -59,6 +59,8 @@
 		"./progress-circle": "./dist/progress-circle.mjs",
 		"./range-calendar": "./dist/range-calendar.mjs",
 		"./rich-text": "./dist/rich-text.mjs",
+		"./rich-text-code-block": "./dist/rich-text-code-block.mjs",
+		"./rich-text-diagram-node": "./dist/rich-text-diagram-node.mjs",
 		"./rich-text-editor": "./dist/rich-text-editor.mjs",
 		"./rich-text-footnote": "./dist/rich-text-footnote.mjs",
 		"./rich-text-footnote-node": "./dist/rich-text-footnote-node.mjs",

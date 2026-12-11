@@ -77,10 +77,13 @@ function DiagramTextVersion({ structure }: Readonly<{ structure: DiagramStructur
  * `labelledBy` points at, such as the caption. With neither it is not presented as an image, which
  * would have no name, and the labels drawn in it are read instead.
  *
+ * Exported for read-only renderers such as the dashboard preview, which draw a stored diagram
+ * without the editor.
+ *
  * Graphviz loads on the first render, so the space is held — at the height of the last drawing —
  * while it does, rather than collapsing and jumping.
  */
-function DiagramPreview({
+export function DiagramPreview({
 	alt,
 	delay = 0,
 	labelledBy,

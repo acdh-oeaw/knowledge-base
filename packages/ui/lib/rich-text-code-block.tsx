@@ -167,6 +167,92 @@ const lazyShikiParser: Parser = (options) => {
 	return parseWithShiki({ ...options, language });
 };
 
+/**
+ * Highlights code outside the editor, where there is no decoration plugin: Shiki and the grammar
+ * load as they do for the editor, and the result is the theme pair's HTML, a `.shiki` `pre` with
+ * both themes' colours inline. Resolves to `null` when Shiki cannot be loaded.
+ */
+async function highlightToHtml(
+	code: string,
+	language: CodeBlockLanguage | null,
+): Promise<string | null> {
+	try {
+		highlighterLoading ??= loadHighlighter();
+		await highlighterLoading;
+	} catch {
+		return null;
+	}
+	if (highlighter == null) {
+		return null;
+	}
+
+	const grammar = language != null ? shikiGrammars[language] : undefined;
+	let lang = plainText;
+	if (grammar != null && !grammarsFailed.has(grammar.name)) {
+		if (!highlighter.getLoadedLanguages().includes(grammar.name)) {
+			let loading = grammarsLoading.get(grammar.name);
+			if (loading == null) {
+				loading = highlighter.loadLanguage(grammar.load()).catch(() => {
+					grammarsFailed.add(grammar.name);
+				});
+				grammarsLoading.set(grammar.name, loading);
+			}
+			await loading;
+		}
+		if (!grammarsFailed.has(grammar.name)) {
+			lang = grammar.name;
+		}
+	}
+
+	return highlighter.codeToHtml(code, { defaultColor: "light", lang, themes: shikiThemes });
+}
+
+/**
+ * A stored code block, highlighted as the editor and the website highlight it — for read-only
+ * renderers such as the dashboard preview, which draw a document without the editor.
+ *
+ * The plain code shows until Shiki has loaded, in the same box, so nothing jumps. Shiki's markup is
+ * safe to insert: it escapes the code and adds only `span`s with colour styles.
+ */
+export function HighlightedCodeBlock({
+	code,
+	language: languageName,
+}: Readonly<{ code: string; language: unknown }>): ReactNode {
+	const language = normalizeCodeBlockLanguage(languageName);
+	const [html, setHtml] = useState<string | null>(null);
+
+	useEffect(() => {
+		let isCurrent = true;
+		async function highlight() {
+			const result = await highlightToHtml(code, language);
+			if (isCurrent) {
+				setHtml(result);
+			}
+		}
+		void highlight();
+		return () => {
+			isCurrent = false;
+		};
+	}, [code, language]);
+
+	const className =
+		"my-6 overflow-hidden rounded-md border border-border [&_pre]:my-0! [&_pre]:rounded-none!";
+
+	return html != null ? (
+		<div
+			className={className}
+			data-language={language ?? undefined}
+			dangerouslySetInnerHTML={{ __html: html }}
+		/>
+	) : (
+		<div className={className} data-language={language ?? undefined}>
+			<pre className="bg-white! text-[#24292e]! dark:bg-[#24292e]! dark:text-[#e1e4e8]!">
+				<code>{code}</code>
+			</pre>
+		</div>
+	);
+}
+
 const codeBlockLanguageNormalizerKey = new PluginKey("codeBlockLanguageNormalizer");
 
 /**

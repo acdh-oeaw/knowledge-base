@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizeDiagramSyntax } from "@dariah-eric/database/diagram-syntaxes";
 import { type ImageCaptionMode, resolveImageCaption } from "@dariah-eric/database/image-captions";
 import { ButtonLink } from "@dariah-eric/ui/button-link";
 import { buttonStyles } from "@dariah-eric/ui/button-styles";
@@ -12,6 +13,8 @@ import {
 	numberFootnotes,
 	toPlainText,
 } from "@dariah-eric/ui/rich-text";
+import { HighlightedCodeBlock } from "@dariah-eric/ui/rich-text-code-block";
+import { DiagramPreview } from "@dariah-eric/ui/rich-text-diagram-node";
 import { createRichTextExtensions } from "@dariah-eric/ui/rich-text-editor";
 import {
 	formatQuoteAuthorNames,
@@ -289,10 +292,55 @@ function renderQuoteNode({
 	);
 }
 
+/**
+ * A code block, highlighted. The node's own `renderHTML` is a bare `<pre><code>`: the editor
+ * highlights with a decoration plugin, which the static renderer never runs, so the preview
+ * highlights here, with the editor's Shiki setup.
+ */
+function renderCodeBlockNode({
+	node,
+}: Readonly<{ node: { attrs?: Record<string, unknown> | null; textContent: string } }>): ReactNode {
+	return <HighlightedCodeBlock code={node.textContent} language={node.attrs?.language} />;
+}
+
+/**
+ * A diagram, drawn. Only its source is stored and the node's own `renderHTML` is an empty `<figure
+ * data-diagram>`, so the preview draws it here, as the editor does — named by its alt text, or else
+ * by its caption, and followed by its text version.
+ */
+function DiagramNode({
+	node,
+}: Readonly<{ node: { attrs?: Record<string, unknown> | null } }>): ReactNode {
+	const captionId = useId();
+	const attrs = node.attrs ?? {};
+	const source = typeof attrs.source === "string" ? attrs.source : "";
+	const alt = typeof attrs.alt === "string" && attrs.alt.trim() !== "" ? attrs.alt.trim() : null;
+	const caption = attrs.caption as JSONContent | null | undefined;
+	const hasCaption = !isEmptyRichTextDocument(caption);
+
+	if (source.trim() === "") {
+		return null;
+	}
+
+	return (
+		<figure>
+			<DiagramPreview
+				alt={alt}
+				labelledBy={hasCaption ? captionId : undefined}
+				source={source}
+				syntax={normalizeDiagramSyntax(attrs.syntax)}
+			/>
+			<CaptionFigcaption caption={caption} id={captionId} />
+		</figure>
+	);
+}
+
 const richTextRenderOptions = {
 	markMapping: { link: renderLinkMark },
 	nodeMapping: {
 		buttonLink: renderButtonLinkNode,
+		codeBlock: renderCodeBlockNode,
+		diagram: DiagramNode,
 		footnote: renderFootnoteNode,
 		heading: renderHeadingNode,
 		quoteBlock: renderQuoteNode,
