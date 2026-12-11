@@ -4,8 +4,12 @@ import type { Element, ElementContent, Root } from "hast";
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 
+import { type DiagramStructure, readDiagramStructure } from "./structure";
+
+export type { DiagramStructure } from "./structure";
+
 export type DiagramRenderResult =
-	| { status: "success"; svg: string }
+	| { status: "success"; svg: string; structure: DiagramStructure }
 	| { status: "failure"; message: string };
 
 /**
@@ -26,7 +30,12 @@ function loadViz(): Promise<Viz> {
 	return vizLoading;
 }
 
-/** Every element Graphviz's SVG output uses. Anything else is dropped with its contents. */
+/**
+ * Every element Graphviz's SVG output draws with. Anything else is dropped with its contents —
+ * including the `title` Graphviz gives the graph and every node and edge, which holds their ids in
+ * the source (`a`, `a->b`) and would show as a tooltip on hover: the drawing is named as a whole by
+ * its alt, and described by its structure.
+ */
 const allowedElements = new Set([
 	"circle",
 	"defs",
@@ -42,7 +51,6 @@ const allowedElements = new Set([
 	"stop",
 	"svg",
 	"text",
-	"title",
 	"tspan",
 ]);
 
@@ -162,9 +170,9 @@ export function sanitizeDiagramSvg(svg: string): string | null {
 
 async function renderGraphviz(source: string): Promise<DiagramRenderResult> {
 	const viz = await loadViz();
-	const result = viz.render(source, {
+	// One layout for both: the drawing, and the structure read from the same positions and text.
+	const result = viz.renderFormats(source, ["svg", "json"], {
 		edgeAttributes: { fontname },
-		format: "svg",
 		graphAttributes: { fontname },
 		nodeAttributes: { fontname },
 	});
@@ -178,10 +186,10 @@ async function renderGraphviz(source: string): Promise<DiagramRenderResult> {
 		return { status: "failure", message: message || "The diagram could not be drawn." };
 	}
 
-	const svg = sanitizeDiagramSvg(result.output);
+	const svg = sanitizeDiagramSvg(result.output.svg!);
 
 	return svg != null
-		? { status: "success", svg }
+		? { status: "success", svg, structure: readDiagramStructure(result.output.json!) }
 		: { status: "failure", message: "The diagram could not be drawn." };
 }
 
@@ -191,7 +199,8 @@ const renderers: Record<DiagramSyntax, (source: string) => Promise<DiagramRender
 };
 
 /**
- * Draws a diagram's source as sanitized SVG markup, or explains why it could not.
+ * Draws a diagram's source as sanitized SVG markup, with its structure as text, or explains why it
+ * could not.
  *
  * Never throws for bad input: a syntax error is an ordinary result — shown to an author while they
  * type, and a missing drawing to everyone else.

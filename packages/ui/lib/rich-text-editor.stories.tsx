@@ -422,7 +422,8 @@ const diagramContent: JSONContent = {
 /**
  * A diagram is stored as Graphviz source and drawn in the browser; double-click it, or use the
  * pencil, to edit the source with a live preview. Links in the source are stripped, and black is
- * drawn in the current text colour so the diagram reads in both colour schemes.
+ * drawn in the current text colour so the diagram reads in both colour schemes. Below the drawing,
+ * its text version lists the connections, as readers get it.
  */
 export const WithDiagrams: Story = {
 	args: {
@@ -453,7 +454,20 @@ export const WithDiagrams: Story = {
 		await expect(svg.querySelector("[href], [*|href]")).toBeNull();
 		await expect(svg.querySelector('[stroke="black"], [fill="black"]')).toBeNull();
 		await expect(svg.querySelector('[stroke="#c2410c"]')).not.toBeNull();
+		// No tooltips with the source's ids.
+		await expect(svg.querySelector("title")).toBeNull();
 		await expect(canvas.getByText("The review cycle.")).toBeVisible();
+
+		// The text version lists the connections, with the labels drawn on them.
+		await expect(canvas.getByText("Text version")).toBeVisible();
+		const connections = canvas
+			.getAllByRole("listitem", { hidden: true })
+			.map((item) => item.textContent);
+		await expect(connections).toEqual([
+			"draft →to review",
+			"review →to published",
+			"review →to draft: changes",
+		]);
 	},
 };
 

@@ -1,4 +1,5 @@
 import { type DiagramSyntax, normalizeDiagramSyntax } from "@dariah-eric/database/diagram-syntaxes";
+import type { DiagramStructure } from "@dariah-eric/diagrams";
 
 const diagramNodeType = "diagram";
 
@@ -27,20 +28,26 @@ function drawingKey(syntax: DiagramSyntax, source: string): string {
 	return `${syntax}\u0000${source}`;
 }
 
+/** A diagram's sanitized SVG markup and its structure as text. */
+interface Drawing {
+	svg: string;
+	structure: DiagramStructure;
+}
+
 /** How many drawings are kept. A drawing is a few kilobytes; the source is its whole identity. */
 const maxCachedDrawings = 500;
 
 /** Drawings by syntax and source, oldest first. Promises, so concurrent requests draw once. */
-const drawings = new Map<string, Promise<string | null>>();
+const drawings = new Map<string, Promise<Drawing | null>>();
 
 /**
- * A diagram's sanitized SVG markup, or `null` where its source does not draw. Rejects if the
- * renderer itself fails.
+ * A diagram's drawing, or `null` where its source does not draw. Rejects if the renderer itself
+ * fails.
  *
  * The renderer — and with it Graphviz's WebAssembly — is imported on the first diagram only, so a
  * route whose content holds none never loads it.
  */
-function draw(syntax: DiagramSyntax, source: string): Promise<string | null> {
+function draw(syntax: DiagramSyntax, source: string): Promise<Drawing | null> {
 	const key = drawingKey(syntax, source);
 	const cached = drawings.get(key);
 
@@ -53,7 +60,9 @@ function draw(syntax: DiagramSyntax, source: string): Promise<string | null> {
 
 	const drawing = import("@dariah-eric/diagrams")
 		.then(({ renderDiagram }) => renderDiagram(syntax, source))
-		.then((result) => (result.status === "success" ? result.svg : null))
+		.then((result) =>
+			result.status === "success" ? { svg: result.svg, structure: result.structure } : null,
+		)
 		.catch((error: unknown) => {
 			// A source that does not draw is a result (`null`, above), not an error: this is the renderer
 			// itself failing to load or run. Forget it, so the next request tries again, and let the
@@ -76,8 +85,9 @@ function draw(syntax: DiagramSyntax, source: string): Promise<string | null> {
 
 /**
  * A copy of `input` with every diagram node carrying its drawing in `attrs.svg` — sanitized SVG
- * markup, or `null` where the source does not draw — so a consumer inserts it rather than drawing
- * Graphviz itself.
+ * markup — and what it shows as text in `attrs.structure`, both `null` where the source does not
+ * draw, so a consumer inserts the drawing rather than drawing Graphviz itself, and can offer a text
+ * version of it.
  *
  * Like a footnote's number, the drawing is derived at read time and never stored: the document
  * holds the source, which stays the one thing an author edits.
@@ -89,7 +99,7 @@ export async function annotateDiagrams<T>(input: T): Promise<T> {
 		return input;
 	}
 
-	const pending = new Map<string, Promise<string | null>>();
+	const pending = new Map<string, Promise<Drawing | null>>();
 
 	function collect(node: unknown) {
 		if (Array.isArray(node)) {
@@ -128,9 +138,14 @@ export async function annotateDiagrams<T>(input: T): Promise<T> {
 		if (isDiagram(node)) {
 			const syntax = normalizeDiagramSyntax(node.attrs.syntax);
 			const source = typeof node.attrs.source === "string" ? node.attrs.source : "";
+			const drawing = drawn.get(drawingKey(syntax, source)) ?? null;
 			return {
 				...node,
-				attrs: { ...node.attrs, svg: drawn.get(drawingKey(syntax, source)) ?? null },
+				attrs: {
+					...node.attrs,
+					svg: drawing?.svg ?? null,
+					structure: drawing?.structure ?? null,
+				},
 			};
 		}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { type DiagramSyntax, normalizeDiagramSyntax } from "@dariah-eric/database/diagram-syntaxes";
-import type { DiagramRenderResult } from "@dariah-eric/diagrams";
+import type { DiagramRenderResult, DiagramStructure } from "@dariah-eric/diagrams";
 import { type JSONContent, Node } from "@tiptap/core";
 import { type NodeViewProps, NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import { PencilIcon, Trash2Icon } from "lucide-react";
@@ -31,7 +31,51 @@ export const diagramStarterSource = "digraph {\n  rankdir=LR\n  A -> B -> C\n}";
 const previewDelay = 300;
 
 /**
- * A diagram drawn from its source, or the reason it could not be.
+ * What a diagram shows, as text: the text version readers get next to the drawing (see
+ * `DiagramStructure`), so an author sees what it will say. Connections read as "a to b" (or "a and
+ * b" without direction); the arrow between them is only drawn.
+ */
+function DiagramTextVersion({ structure }: Readonly<{ structure: DiagramStructure }>): ReactNode {
+	const connected = new Set(structure.edges.flatMap((edge) => [edge.from, edge.to]));
+	const unconnected = structure.nodes.filter((node) => !connected.has(node));
+
+	return (
+		<details className="text-sm">
+			<summary className="cursor-default text-muted-fg">{"Text version"}</summary>
+			<div className="flex flex-col gap-y-2 pbs-2">
+				{structure.title != null ? <p>{structure.title}</p> : null}
+				{structure.edges.length > 0 ? (
+					<ul className="list-disc ps-5">
+						{structure.edges.map((edge, index) => (
+							// oxlint-disable-next-line react/no-array-index-key -- Edges carry no id, and may repeat.
+							<li key={index}>
+								{edge.from} <span aria-hidden={true}>{structure.isDirected ? "→" : "–"}</span>
+								<span className="sr-only">{structure.isDirected ? "to" : "and"}</span> {edge.to}
+								{edge.label != null ? `: ${edge.label}` : null}
+							</li>
+						))}
+					</ul>
+				) : null}
+				{unconnected.length > 0 ? <p>{`Not connected: ${unconnected.join(", ")}`}</p> : null}
+				{structure.groups.length > 0 ? (
+					<ul className="list-disc ps-5">
+						{structure.groups.map((group, index) => (
+							// oxlint-disable-next-line react/no-array-index-key -- Groups carry no id, and may repeat.
+							<li key={index}>{`${group.label ?? "Group"}: ${group.nodes.join(", ")}`}</li>
+						))}
+					</ul>
+				) : null}
+			</div>
+		</details>
+	);
+}
+
+/**
+ * A diagram drawn from its source, or the reason it could not be, with its text version below.
+ *
+ * The drawing is one image, named by `alt` — or, where there is none yet, by the element
+ * `labelledBy` points at, such as the caption. With neither it is not presented as an image, which
+ * would have no name, and the labels drawn in it are read instead.
  *
  * Graphviz loads on the first render, so the space is held — at the height of the last drawing —
  * while it does, rather than collapsing and jumping.
@@ -39,18 +83,21 @@ const previewDelay = 300;
 function DiagramPreview({
 	alt,
 	delay = 0,
+	labelledBy,
 	onResult,
 	source,
 	syntax,
 }: Readonly<{
 	alt: string | null;
 	delay?: number;
+	labelledBy?: string;
 	onResult?: (result: DiagramRenderResult) => void;
 	source: string;
 	syntax: DiagramSyntax;
 }>): ReactNode {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [error, setError] = useState<string | null>(null);
+	const [structure, setStructure] = useState<DiagramStructure | null>(null);
 	const reportResult = useEffectEvent((result: DiagramRenderResult) => {
 		onResult?.(result);
 	});
@@ -72,6 +119,7 @@ function DiagramPreview({
 				if (containerRef.current != null) {
 					containerRef.current.innerHTML = result.svg;
 				}
+				setStructure(result.structure);
 				setError(null);
 			} else {
 				setError(result.message);
@@ -93,13 +141,17 @@ function DiagramPreview({
 		<div className="flex flex-col gap-y-2">
 			<div
 				ref={containerRef}
-				aria-label={alt ?? undefined}
+				{...(alt != null && alt !== ""
+					? { "aria-label": alt, role: "img" }
+					: labelledBy != null
+						? { "aria-labelledby": labelledBy, role: "img" }
+						: null)}
 				className={twMerge(
 					"flex justify-center overflow-x-auto min-block-16 [&_svg]:block-auto [&_svg]:max-inline-full",
 					error != null && "opacity-40",
 				)}
-				role="img"
 			/>
+			{structure != null && error == null ? <DiagramTextVersion structure={structure} /> : null}
 			{error != null ? (
 				<p className="font-mono text-xs whitespace-pre-wrap text-danger" role="alert">
 					{error}
@@ -139,6 +191,8 @@ function DiagramNodeView({
 
 	const sourceInputId = useId();
 	const altInputId = useId();
+	const altHintId = useId();
+	const captionId = useId();
 
 	const canApply = isDrawable && sourceInput.trim() !== "" && altInput.trim() !== "";
 
@@ -216,13 +270,19 @@ function DiagramNodeView({
 							{"Alternative text"}
 						</label>
 						<Input
+							aria-describedby={altHintId}
 							id={altInputId}
 							onChange={(event) => {
 								setAltInput(event.target.value);
 							}}
-							placeholder="What the diagram shows, for screen readers"
+							placeholder="For example: How a record travels from its source to the repository"
 							value={altInput}
 						/>
+						<p className="text-xs text-muted-fg" id={altHintId}>
+							{
+								"What the diagram shows, in one sentence, for readers who cannot see it. They also get the text version above, which lists its connections; explain anything more in the caption or the text around the diagram."
+							}
+						</p>
 					</div>
 					<div className="flex flex-col gap-y-1">
 						<span className="text-sm/6 font-medium">{"Caption"}</span>
@@ -258,10 +318,15 @@ function DiagramNodeView({
 			) : (
 				<figure className="m-0!">
 					<div className="p-4">
-						<DiagramPreview alt={alt} source={source} syntax={syntax} />
+						<DiagramPreview
+							alt={alt != null && alt.trim() !== "" ? alt.trim() : null}
+							labelledBy={!isEmptyRichTextDocument(caption) ? captionId : undefined}
+							source={source}
+							syntax={syntax}
+						/>
 					</div>
 					{!isEmptyRichTextDocument(caption) ? (
-						<figcaption>
+						<figcaption id={captionId}>
 							<InlineRichTextRenderer
 								className="border-bs border-border px-4 py-2 text-muted-fg"
 								content={caption!}
@@ -305,7 +370,8 @@ function DiagramNodeView({
  * Only the source is stored, never a drawing, so a diagram stays editable as text and every
  * renderer draws (and styles) it its own way — the editor in the browser, the website on its
  * server. `alt` is required before a diagram is applied: a picture of a graph says nothing to a
- * screen reader.
+ * screen reader. It is a short summary; the full picture is the text version derived from the
+ * source (`DiagramStructure`), with the caption and the text around the diagram.
  *
  * A `block`, not `media`: it stays inside its richtext block on save rather than becoming a content
  * block of its own, the same as a quote.

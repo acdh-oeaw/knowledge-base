@@ -38,6 +38,60 @@ describe("renderDiagram", () => {
 		expect(svg).toContain(">a</text>");
 	});
 
+	it("drops the titles graphviz gives every node and edge, which would show their ids on hover", async () => {
+		const result = await renderDiagram("graphviz", "digraph G { a -> b }");
+		const svg = result.status === "success" ? result.svg : "";
+
+		expect(svg).not.toContain("<title");
+		expect(svg).not.toContain("a-&gt;b");
+	});
+
+	it("reads the structure of the drawing, with every label as drawn", async () => {
+		const result = await renderDiagram(
+			"graphviz",
+			[
+				"digraph {",
+				'  label="How records travel"',
+				'  subgraph cluster_ingest { label="Ingest"; source [label="Source"]; meta [label="Meta\\ndata"] }',
+				'  source -> meta [label="harvested"]',
+				"  meta -> repo",
+				"  repo [label=<<b>Repo</b>sitory>]",
+				"  orphan",
+				"}",
+			].join("\n"),
+		);
+
+		expect(result.status === "success" ? result.structure : null).toEqual({
+			title: "How records travel",
+			isDirected: true,
+			nodes: ["Source", "Meta data", "Repository", "orphan"],
+			edges: [
+				{ from: "Source", to: "Meta data", label: "harvested" },
+				{ from: "Meta data", to: "Repository", label: null },
+			],
+			groups: [{ label: "Ingest", nodes: ["Source", "Meta data"] }],
+		});
+	});
+
+	it("keeps undirected graphs undirected, edges in source order and unlabelled clusters", async () => {
+		const result = await renderDiagram(
+			"graphviz",
+			"graph { subgraph cluster_x { a; b } { rank=same; c } a -- b -- c; a -- c }",
+		);
+
+		expect(result.status === "success" ? result.structure : null).toEqual({
+			title: null,
+			isDirected: false,
+			nodes: ["a", "b", "c"],
+			edges: [
+				{ from: "a", to: "b", label: null },
+				{ from: "b", to: "c", label: null },
+				{ from: "a", to: "c", label: null },
+			],
+			groups: [{ label: null, nodes: ["a", "b"] }],
+		});
+	});
+
 	it("explains a syntax error instead of throwing", async () => {
 		const result = await renderDiagram("graphviz", "digraph { a -> ");
 
