@@ -98,6 +98,8 @@ import {
 	serializeCaptionAttr,
 	serializeGalleryItemsAttr,
 } from "@/lib/rich-text-block-attrs";
+import { CodeBlockNode } from "@/lib/rich-text-code-block";
+import { createDiagramNode } from "@/lib/rich-text-diagram-node";
 import { FootnotePasteGuard } from "@/lib/rich-text-footnote";
 import { FootnoteNode, inlineFootnoteExtensions } from "@/lib/rich-text-footnote-node";
 import { blockPanelFooterClassName, useContainerDraggable } from "@/lib/rich-text-node-chrome";
@@ -2983,7 +2985,10 @@ export function createRichTextExtensions(
 			link: false,
 			// Replaced by `DocumentWithContainers` below, which widens the top level to take containers.
 			document: false,
+			// Replaced by `CodeBlockNode` below: same node, plus highlighting and a language picker.
+			codeBlock: false,
 		}),
+		CodeBlockNode,
 		DocumentWithContainers,
 		// Normalise typography as authors type. Keep the unambiguous substitutions (smart
 		// quotes/apostrophes, `--` → em dash, `...` → ellipsis) and disable the rest, which corrupt
@@ -3033,6 +3038,7 @@ export function createRichTextExtensions(
 			options?.hasFootnotes,
 		),
 		createEmbedNode(options?.hasFootnotes),
+		createDiagramNode(options?.hasFootnotes),
 		CalloutNode,
 		QuoteNode,
 		LeadInNode,

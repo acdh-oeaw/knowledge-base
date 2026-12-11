@@ -19,14 +19,17 @@ import {
 	PilcrowIcon,
 	QuoteIcon,
 	SeparatorHorizontalIcon,
+	SquareCodeIcon,
 	SuperscriptIcon,
 	TableIcon,
 	TextInitialIcon,
 	VideoIcon,
+	WorkflowIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentType, useMemo } from "react";
 
+import { diagramNodeType, diagramStarterSource } from "@/lib/rich-text-diagram-node";
 import { canInsertBlock } from "@/lib/rich-text-slash-menu";
 
 /**
@@ -46,6 +49,8 @@ export type RichTextInsertableBlock =
 	| "accordion"
 	| "buttonLink"
 	| "callout"
+	| "codeBlock"
+	| "diagram"
 	| "embed"
 	| "footnote"
 	| "gallery"
@@ -101,6 +106,7 @@ export interface RichTextActiveState {
 	isBulletList: boolean | undefined;
 	isOrderedList: boolean | undefined;
 	isBlockquote: boolean | undefined;
+	isCodeBlock: boolean | undefined;
 	isLink: boolean | undefined;
 	isInTable: boolean | undefined;
 	linkHref: string | undefined;
@@ -122,6 +128,7 @@ export function selectRichTextActiveState(ctx: { editor: Editor | null }): RichT
 		isBulletList: ctx.editor?.isActive("bulletList"),
 		isOrderedList: ctx.editor?.isActive("orderedList"),
 		isBlockquote: ctx.editor?.isActive("blockquote"),
+		isCodeBlock: ctx.editor?.isActive("codeBlock"),
 		isLink: ctx.editor?.isActive("link"),
 		isInTable: ctx.editor?.isActive("table"),
 		linkHref: ctx.editor?.getAttributes("link").href as string | undefined,
@@ -322,6 +329,25 @@ export function useRichTextActions({
 			},
 		];
 
+		/**
+		 * Optional, unlike the divider, even though the starter kit has always put the node in every
+		 * document: only the entities that publish technical content offer it. A code block that
+		 * arrives anyway (the ` ``` ` input rule, a paste) still works everywhere.
+		 */
+		if (blocks.includes("codeBlock")) {
+			actions.push({
+				id: "code-block",
+				group: "block",
+				label: t("Code block"),
+				keywords: ["code", "pre", "snippet", "source", "listing", "```"],
+				icon: SquareCodeIcon,
+				isActive: activeState?.isCodeBlock,
+				run() {
+					editor.chain().focus().toggleCodeBlock().run();
+				},
+			});
+		}
+
 		if (onPickImage != null) {
 			actions.push({
 				id: "image",
@@ -351,6 +377,30 @@ export function useRichTextActions({
 						.chain()
 						.focus()
 						.insertContent({ type: "embedBlock", attrs: { url: null, title: null, caption: null } })
+						.run();
+				},
+			});
+		}
+
+		if (blocks.includes("diagram")) {
+			actions.push({
+				id: "diagram",
+				group: "insert",
+				label: t("Diagram"),
+				keywords: ["graph", "graphviz", "dot", "chart", "flowchart", "uml", "network"],
+				icon: WorkflowIcon,
+				isAvailable() {
+					return canInsertBlock(editor, diagramNodeType);
+				},
+				run() {
+					editor
+						.chain()
+						.focus()
+						.insertContent({
+							type: diagramNodeType,
+							// No alt text yet, which is what opens the node's panel on insert.
+							attrs: { syntax: "graphviz", source: diagramStarterSource, alt: null, caption: null },
+						})
 						.run();
 				},
 			});
