@@ -421,7 +421,12 @@ function getEmbedHostname(url: string): string | null {
 function CaptionFigcaption({
 	caption,
 	className,
-}: Readonly<{ caption: JSONContent | null | undefined; className?: string }>): ReactNode {
+	id,
+}: Readonly<{
+	caption: JSONContent | null | undefined;
+	className?: string;
+	id?: string;
+}>): ReactNode {
 	if (isEmptyRichTextDocument(caption)) {
 		return null;
 	}
@@ -435,7 +440,7 @@ function CaptionFigcaption({
 		 * its own `richtext` wrapper, which re-declares colour and size, so anything inherited from
 		 * the `figcaption` is overridden before it reaches the text. The element keeps the spacing.
 		 */
-		<figcaption className={twMerge("mbs-2", className)}>
+		<figcaption className={twMerge("mbs-2", className)} id={id}>
 			{/* A caption takes footnotes where its article does, and its markers are numbered by the same
 			    walk as the prose (`numberFootnotes` reaches node attributes), so they anchor the same way
 			    — otherwise a caption's marker would be the one number on the page that links nowhere. */}
