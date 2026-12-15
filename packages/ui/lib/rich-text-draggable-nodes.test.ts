@@ -43,6 +43,7 @@ describe("draggable node classification", () => {
 	it("knows every draggable atom, which ProseMirror marks by itself", () => {
 		expect(namesOf((hasContentHole) => !hasContentHole)).toStrictEqual([
 			"assetImage",
+			"diagram",
 			"embedBlock",
 			"galleryBlock",
 			// Tiptap's own `image` node, kept in the schema so documents imported from WordPress still

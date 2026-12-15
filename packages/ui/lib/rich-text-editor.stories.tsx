@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { JSONContent } from "@tiptap/core";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { RichTextEditor, RichTextRenderer } from "./rich-text-editor";
 
@@ -314,6 +314,160 @@ export const WithFootnotes: Story = {
 				<RichTextEditor {...props} />
 			</div>
 		);
+	},
+};
+
+const codeBlockContent: JSONContent = {
+	type: "doc",
+	content: [
+		{ type: "paragraph", content: [{ type: "text", text: "Query the triple store:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: "python" },
+			content: [
+				{
+					type: "text",
+					text: 'from SPARQLWrapper import SPARQLWrapper, JSON\n\n# Ask for the first ten labels.\nsparql = SPARQLWrapper("https://example.org/sparql")\nsparql.setReturnFormat(JSON)\nprint(sparql.query().convert()["results"]["bindings"][:10])',
+				},
+			],
+		},
+		{ type: "paragraph", content: [{ type: "text", text: "The query itself:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: "sparql" },
+			content: [
+				{
+					type: "text",
+					text: 'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?item ?label WHERE {\n  ?item rdfs:label ?label .\n  FILTER(lang(?label) = "en")\n}\nLIMIT 10',
+				},
+			],
+		},
+		{ type: "paragraph", content: [{ type: "text", text: "A TEI header:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: "xml" },
+			content: [
+				{
+					type: "text",
+					text: '<teiHeader>\n  <fileDesc>\n    <titleStmt><title type="main">Letters</title></titleStmt>\n  </fileDesc>\n</teiHeader>',
+				},
+			],
+		},
+		{ type: "paragraph", content: [{ type: "text", text: "Plain text stays uncoloured:" }] },
+		{
+			type: "codeBlock",
+			attrs: { language: null },
+			content: [{ type: "text", text: "Not code, just preformatted text." }],
+		},
+	],
+};
+
+/**
+ * Code blocks carry a language, picked from the label in the block's corner; the highlighting
+ * (Shiki, loaded on first use) is never stored. Typing ` ```py ` and a space also makes one, with
+ * the language normalised to `python`.
+ */
+export const WithCodeBlocks: Story = {
+	args: {
+		content: codeBlockContent,
+		blocks: ["codeBlock"],
+	},
+	render(props) {
+		return (
+			<div className="inline-160">
+				<RichTextEditor {...props} />
+			</div>
+		);
+	},
+	async play({ canvasElement }) {
+		const canvas = within(canvasElement);
+
+		await expect(await canvas.findByRole("group", { name: "Code block: Python" })).toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Code block: XML / TEI" })).toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Code block: Plain text" })).toBeVisible();
+		// Shiki and each grammar load on first use, so the tokens arrive a moment after the text.
+		for (const language of ["python", "sparql", "xml"]) {
+			await waitFor(
+				async () => {
+					await expect(
+						canvasElement.querySelector(`.language-${language} span.shiki`),
+					).not.toBeNull();
+				},
+				{ timeout: 5000 },
+			);
+		}
+	},
+};
+
+const diagramContent: JSONContent = {
+	type: "doc",
+	content: [
+		{ type: "paragraph", content: [{ type: "text", text: "How a record moves through review:" }] },
+		{
+			type: "diagram",
+			attrs: {
+				syntax: "graphviz",
+				source:
+					'digraph {\n  rankdir=LR\n  node [shape=box]\n  draft -> review -> published\n  review -> draft [label="changes", color="#c2410c"]\n  published [URL="javascript:alert(1)"]\n}',
+				alt: "A record goes from draft to review to published, or back to draft with changes.",
+				caption: {
+					type: "doc",
+					content: [{ type: "paragraph", content: [{ type: "text", text: "The review cycle." }] }],
+				},
+			},
+		},
+	],
+};
+
+/**
+ * A diagram is stored as Graphviz source and drawn in the browser; double-click it, or use the
+ * pencil, to edit the source with a live preview. Links in the source are stripped, and black is
+ * drawn in the current text colour so the diagram reads in both colour schemes. Below the drawing,
+ * its text version lists the connections, as readers get it.
+ */
+export const WithDiagrams: Story = {
+	args: {
+		content: diagramContent,
+		blocks: ["diagram"],
+	},
+	render(props) {
+		return (
+			<div className="inline-160">
+				<RichTextEditor {...props} />
+			</div>
+		);
+	},
+	async play({ canvasElement }) {
+		const canvas = within(canvasElement);
+		const drawing = canvas.getByRole("img", { name: /^A record goes from draft/ });
+
+		// Graphviz loads on first use, so the drawing arrives a moment after the block.
+		await waitFor(
+			async () => {
+				await expect(drawing.querySelector("svg")).not.toBeNull();
+			},
+			{ timeout: 10_000 },
+		);
+
+		const svg = drawing.querySelector("svg")!;
+		await expect(svg.querySelector("a")).toBeNull();
+		await expect(svg.querySelector("[href], [*|href]")).toBeNull();
+		await expect(svg.querySelector('[stroke="black"], [fill="black"]')).toBeNull();
+		await expect(svg.querySelector('[stroke="#c2410c"]')).not.toBeNull();
+		// No tooltips with the source's ids.
+		await expect(svg.querySelector("title")).toBeNull();
+		await expect(canvas.getByText("The review cycle.")).toBeVisible();
+
+		// The text version lists the connections, with the labels drawn on them.
+		await expect(canvas.getByText("Text version")).toBeVisible();
+		const connections = canvas
+			.getAllByRole("listitem", { hidden: true })
+			.map((item) => item.textContent);
+		await expect(connections).toEqual([
+			"draft →to review",
+			"review →to published",
+			"review →to draft: changes",
+		]);
 	},
 };
 

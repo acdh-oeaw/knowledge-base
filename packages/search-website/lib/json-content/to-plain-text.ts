@@ -68,6 +68,20 @@ function visit(node: unknown, parts: Array<string>) {
 		return;
 	}
 
+	if (node.type === "diagram") {
+		// A diagram's source is markup, not prose. What it shows is in its alternative text and its
+		// caption, which live in attributes the content walk below never reaches: they stand in for it
+		// as blocks of their own.
+		if (isRecord(node.attrs)) {
+			if (typeof node.attrs.alt === "string" && node.attrs.alt.trim() !== "") {
+				parts.push(node.attrs.alt.trim());
+				appendBlockSeparator(parts);
+			}
+			visit(node.attrs.caption, parts);
+		}
+		return;
+	}
+
 	if (node.type === "placeholderValue" && isRecord(node.attrs)) {
 		// Annotated nodes flatten to their resolved value so it is searchable; raw references fall
 		// back to the display label.

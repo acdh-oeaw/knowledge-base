@@ -1,3 +1,5 @@
+import { codeBlockLanguageIds } from "@dariah-eric/database/code-block-languages";
+import { diagramSyntaxes } from "@dariah-eric/database/diagram-syntaxes";
 import { type ImageCaptionMode, resolveImageCaption } from "@dariah-eric/database/image-captions";
 import {
 	annotateEntityLinkTargets,
@@ -17,6 +19,7 @@ import type { JSONContent } from "@tiptap/core";
 import * as v from "valibot";
 
 import { getAssetDownloadUrl, getDownloadFilename } from "@/lib/asset-download";
+import { annotateDiagrams } from "@/lib/diagrams";
 import { getEmbedUrl } from "@/lib/embed-url";
 import { type Image, generateImageUrl, toImageAsset } from "@/lib/images";
 import {
@@ -50,14 +53,21 @@ const BlockImageSchema = v.pipe(
 	v.metadata({ ref: "BlockImage" }),
 );
 
+/** The values a `codeBlock` node's `attrs.language` may hold, as the description lists them. */
+const codeBlockLanguageList = codeBlockLanguageIds.map((id) => `\`${id}\``).join(", ");
+
+/** The values a `diagram` node's `attrs.syntax` may hold, as the description lists them. */
+const diagramSyntaxList = diagramSyntaxes.map((syntax) => `\`${syntax}\``).join(", ");
+
 export const RichTextContentBlockSchema = v.object({
 	type: v.literal("rich_text"),
 	content: v.pipe(
 		v.any(),
 		// Every other node maps onto one element, so it needs no explanation here. A footnote does not:
-		// rendering it takes assembling something the payload does not spell out.
+		// rendering it takes assembling something the payload does not spell out. A code block's
+		// language is listed because it is a closed vocabulary the renderer has to map to a grammar.
 		v.description(
-			'Richtext as Tiptap JSON. The inline `footnote` node is a marker carrying its own note in `attrs.content` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item\'s content blocks and lists the notes, in that order, at the end of the item. The block `quoteBlock` node is a quotation (its content: paragraphs) with a byline in its attributes: `attrs.authors`, in order, each either `{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }` or `{ kind: "text", name, image: Image | null }`, images at avatar width, and `attrs.description`, richtext of the caption shape saying who they are (may be null).',
+			`Richtext as Tiptap JSON. The inline \`footnote\` node is a marker carrying its own note in \`attrs.content\` (richtext of the same shape): it holds no number, so a renderer numbers the markers by their order across all of an item's content blocks and lists the notes, in that order, at the end of the item. The block \`quoteBlock\` node is a quotation (its content: paragraphs) with a byline in its attributes: \`attrs.authors\`, in order, each either \`{ kind: "person", entityId, name, entity: EntityRef | null, image: Image | null }\` or \`{ kind: "text", name, image: Image | null }\`, images at avatar width, and \`attrs.description\`, richtext of the caption shape saying who they are (may be null). The block \`codeBlock\` node holds plain text (no marks) and \`attrs.language\`: one of ${codeBlockLanguageList}, or null for plain text; a renderer highlights it itself, and treats a language it does not know as plain text. The block \`diagram\` node is a diagram stored as its source only: \`attrs.syntax\` (one of ${diagramSyntaxList}; \`graphviz\` is DOT), \`attrs.source\`, \`attrs.alt\` (its text alternative), and \`attrs.caption\` (richtext of the caption shape, may be null). The API adds \`attrs.svg\`: the drawing as sanitized SVG markup, drawn in \`currentColor\` and sized by its \`viewBox\`, or null where the source does not draw; insert it as is, labelled with \`attrs.alt\` (a short summary; a diagram saved without one may hold null or an empty string). It also adds \`attrs.structure\`, what the drawing shows as text, null where the source does not draw: \`{ title: string | null, isDirected: boolean, nodes: string[], edges: { from: string, to: string, label: string | null }[], groups: { label: string | null, nodes: string[] }[] }\`, every label as drawn, nodes and edges in source order, \`groups\` the boxes drawn around nodes; offer it as a text version of the drawing.`,
 		),
 	),
 });
@@ -424,7 +434,11 @@ export async function getContentBlocks(db: Database | Transaction, entityId: str
 
 	// Quote authors store a person's document id or a picture's asset key; attach the person's current
 	// name, page and portrait, and the picture itself.
-	return annotateQuoteAuthors(db, withEntityLinks, entityId);
+	const withQuoteAuthors = await annotateQuoteAuthors(db, withEntityLinks, entityId);
+
+	// Diagrams store their source; attach the drawing, so consumers insert it rather than run Graphviz.
+	// Content without a diagram passes through untouched, and loads nothing.
+	return annotateDiagrams(withQuoteAuthors);
 }
 
 /**
