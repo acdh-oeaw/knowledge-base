@@ -27,6 +27,6 @@
 		"vitest": "catalog:"
 	},
 	"engines": {
-		"node": "26.x"
+		"node": "^26.15.1"
 	}
 }

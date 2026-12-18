@@ -12,12 +12,21 @@ export function validator<
 	TValidationTargets extends keyof ValidationTargets,
 	TSchema extends v.GenericSchema | v.GenericSchemaAsync,
 >(target: TValidationTargets, schema: TSchema) {
-	return openApiValidator(target, schema, (result) => {
-		if (!result.success) {
-			const status = 400;
-			throw new HTTPException(status, { cause: result.error, message: STATUS_CODES[status] });
-		}
-	});
+	return openApiValidator(
+		target,
+		schema,
+		(result) => {
+			if (!result.success) {
+				const status = 400;
+				throw new HTTPException(status, { cause: result.error, message: STATUS_CODES[status] });
+			}
+		},
+		/**
+		 * `hono-openapi` documents the input type of a schema by default, which for query parameters is
+		 * always a string. Document the parsed type instead, e.g. an integer with its bounds.
+		 */
+		{ options: { typeMode: "ignore" } },
+	);
 }
 
 export async function validate<TValidationSchema extends v.GenericSchema | v.GenericSchemaAsync>(

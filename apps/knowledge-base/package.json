@@ -92,6 +92,7 @@
 	"devDependencies": {
 		"@dariah-eric/configs": "workspace:^",
 		"@dotenvx/dotenvx": "catalog:",
+		"@eloqnt/po-parser": "catalog:",
 		"@faker-js/faker": "catalog:",
 		"@playwright/test": "catalog:",
 		"@tailwindcss/turbopack": "catalog:",
@@ -106,7 +107,6 @@
 		"concurrently": "catalog:",
 		"is-in-ci": "catalog:",
 		"npm-run-all2": "catalog:",
-		"po-parser": "catalog:",
 		"schema-dts": "catalog:",
 		"stylelint": "catalog:",
 		"tailwindcss": "catalog:",
@@ -120,6 +120,6 @@
 		"extends": "@dariah-eric/configs/stylelint/base"
 	},
 	"engines": {
-		"node": "26.x"
+		"node": "^26.15.1"
 	}
 }

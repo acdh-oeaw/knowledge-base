@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 import { log, set } from "@acdh-oeaw/lib";
-import POParser from "po-parser";
+import POParser from "@eloqnt/po-parser";
 
 async function main() {
 	const content = await readFile("./messages/en.po", { encoding: "utf-8" });

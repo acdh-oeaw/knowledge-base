@@ -27,8 +27,6 @@
 		"@dariah-eric/rate-limiter": "workspace:^",
 		"@dariah-eric/request": "workspace:^",
 		"@node-rs/argon2": "catalog:",
-		"@oslojs/binary": "catalog:",
-		"@oslojs/crypto": "catalog:",
 		"@oslojs/encoding": "catalog:",
 		"@oslojs/otp": "catalog:",
 		"@types/node": "catalog:",
@@ -44,14 +42,12 @@
 		"@dariah-eric/rate-limiter": "workspace:^",
 		"@dariah-eric/request": "workspace:^",
 		"@node-rs/argon2": "catalog:",
-		"@oslojs/binary": "catalog:",
-		"@oslojs/crypto": "catalog:",
 		"@oslojs/encoding": "catalog:",
 		"@oslojs/otp": "catalog:",
 		"better-result": "catalog:",
 		"valibot": "catalog:"
 	},
 	"engines": {
-		"node": "26.x"
+		"node": "^26.15.1"
 	}
 }
