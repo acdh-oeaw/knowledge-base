@@ -13,6 +13,8 @@ export function createOpenApi(app: ReturnType<typeof createApp>) {
 		.get(
 			"/openapi.json",
 			openAPIRouteHandler(app, {
+				/** The default describes a response body which differs from what our error handler sends. */
+				defaultValidationErrorResponse: false,
 				documentation: {
 					components: {
 						schemas: {

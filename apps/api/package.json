@@ -30,7 +30,6 @@
 		"@dariah-eric/storage": "workspace:^",
 		"@dariah-eric/website-routes": "workspace:^",
 		"@hono/node-server": "catalog:",
-		"@hono/standard-validator": "catalog:",
 		"@hono/swagger-ui": "catalog:",
 		"@imgproxy/imgproxy-js-core": "catalog:",
 		"@imgproxy/imgproxy-node": "catalog:",
@@ -62,6 +61,6 @@
 		"vitest": "catalog:"
 	},
 	"engines": {
-		"node": "26.x"
+		"node": "^26.15.1"
 	}
 }
