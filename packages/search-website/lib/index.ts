@@ -286,6 +286,24 @@ function isMissingSearchDocumentError(error: unknown): boolean {
 	return false;
 }
 
+/**
+ * Awaits the query for the versions itself, so that multiple calls can run concurrently in a
+ * `Promise.all()`.
+ */
+async function getPlainTextFieldContentByVersions(
+	db: Database,
+	versions: PromiseLike<Array<{ id: string }>>,
+	fieldName: string,
+): Promise<Map<string, string>> {
+	const items = await versions;
+
+	return getPlainTextFieldContentByVersionId(
+		db,
+		items.map((item) => item.id),
+		fieldName,
+	);
+}
+
 /** Keyed by entity _version_ id — content blocks hang off a version, not off the document. */
 async function getPlainTextFieldContentByVersionId(
 	db: Database,
@@ -1828,76 +1846,44 @@ export function createWebsiteSearchIndexService(params: CreateWebsiteSearchIndex
 			spotlightContent,
 			workingGroupDescriptions,
 		] = await Promise.all([
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.membersAndPartners.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.membersAndPartners.findMany({ columns: { id: true } }),
 				"description",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.news.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.news.findMany({ columns: { id: true } }),
 				"content",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.opportunities.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.opportunities.findMany({ columns: { id: true } }),
 				"content",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.pages.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.pages.findMany({ columns: { id: true } }),
 				"content",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.persons.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.persons.findMany({ columns: { id: true } }),
 				"biography",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.projects.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.projects.findMany({ columns: { id: true } }),
 				"description",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.spotlightArticles.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.spotlightArticles.findMany({ columns: { id: true } }),
 				"content",
 			),
-			getPlainTextFieldContentByVersionId(
+			getPlainTextFieldContentByVersions(
 				db,
-				(
-					await db.query.workingGroups.findMany({
-						columns: { id: true },
-					})
-				).map((item) => item.id),
+				db.query.workingGroups.findMany({ columns: { id: true } }),
 				"description",
 			),
 		]);
@@ -2137,13 +2123,9 @@ export function createWebsiteSearchIndexService(params: CreateWebsiteSearchIndex
 			),
 		);
 
-		const organisationalUnitDescriptions = await getPlainTextFieldContentByVersionId(
+		const organisationalUnitDescriptions = await getPlainTextFieldContentByVersions(
 			db,
-			(
-				await db.query.organisationalUnits.findMany({
-					columns: { id: true },
-				})
-			).map((item) => item.id),
+			db.query.organisationalUnits.findMany({ columns: { id: true } }),
 			"description",
 		);
 
